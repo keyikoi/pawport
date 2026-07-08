@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pawport · P4 · 飞机客舱详情</title>
+<!--
+  v3 改动（基于设计反馈）：
+  1. 全局去 serif + italic。除 brand word "Pawport" 外，任何 UI 文本一律 sans，无 italic。
+     - nav bar 标题"飞机货舱"：sans
+     - hero verdict 一句话裁判：sans，字号 +1 + font-weight 加重保留情绪强度
+     - 区块标题、todo 微行：sans，无 italic
+  2. B 区块 checkbox：去掉黑色实底；改回手绘单线方框（stroke ink 1.5px, line-join round），
+     未勾纯空心，已勾在框内画手绘 check（OK 状态色，更克制）。
+  3. 时间轴下 CTA 区简化：选路径 B（单按钮 + 渠道说明）。
+     - 主按钮：开启 deadline 提醒
+     - 下方一行 small 灰字说明渠道（日历 / push）
+     - 删除"（免费）"标签和 toggle UI
+-->
+<style>
+  :root{
+    --ink:#1B365D;
+    --ink-soft:#4A6B8E;
+
+    --bg:#FAFAF7;
+    --paper:#FFFFFF;
+    --grid:#EFEDE6;
+
+    --t1:#0F1115;
+    --t2:#3C4046;
+    --t3:#6B7079;
+    --t4:#A4A8AF;
+
+    --line:#E6E5DF;
+    --line-2:#D5D3CB;
+    --hairline: color-mix(in oklab, var(--ink) 10%, transparent);
+
+    --ok:#2D6E4E;
+    --ok-bg: color-mix(in oklab, #2D6E4E 14%, var(--paper));
+    --cond:#A6792B;
+    --cond-bg: color-mix(in oklab, #A6792B 16%, var(--paper));
+    --no:#9B3A2F;
+    --no-bg: color-mix(in oklab, #9B3A2F 14%, var(--paper));
+    /* serif 仅作为 brand word "Pawport" 的保留字体；UI 不再使用 */
+    --serif-brand:"Source Serif 4","Source Serif Pro","EB Garamond",ui-serif,Georgia,"Songti SC",serif;
+    --sans:-apple-system,"PingFang SC","SF Pro Text",system-ui,"Inter",sans-serif;
+    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;color:var(--t1);font-family:var(--sans);
+    font-feature-settings:"tnum","cv11";-webkit-font-smoothing:antialiased}
+  body{
+    min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:16px 12px;
+    background:#050507;
+  }
+
+  .device{
+    position:relative;
+    height:min(812px, calc(100vh - 32px));
+    aspect-ratio:750 / 1624;
+    width:auto;
+    max-width:calc(100vw - 24px);
+    max-height:calc(100vh - 32px);
+    padding-top:43px;
+    padding-bottom:20px;
+    background:transparent;
+    border:8px solid #0A0A0C;
+    border-radius:46px;
+    overflow:hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.14),
+      0 28px 80px rgba(0,0,0,.58),
+      inset 0 0 0 1px rgba(255,255,255,.05);
+    scrollbar-width:none;
+  }
+  .screen{
+    width:100%;
+    height:calc(100% + 63px);
+    margin-top:-43px;
+    padding-top:43px;
+    padding-bottom:20px;
+    overflow:auto;
+    background-color:var(--paper);
+    scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none}
+  .device::before{
+    content:"";
+    position:absolute;
+    top:10px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:30;
+    display:block;
+    width:108px;
+    height:27px;
+    margin:0;
+    border-radius:999px;
+    background:#08080A;
+    box-shadow:0 0 0 1px rgba(255,255,255,.04);
+    pointer-events:none;
+  }
+  .device::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:10px;
+    transform:translateX(-50%);
+    z-index:30;
+    display:block;
+    width:132px;
+    height:5px;
+    margin:0;
+    border-radius:999px;
+    background:rgba(15,17,21,.72);
+    pointer-events:none;
+  }
+  @media (min-height: 920px){
+    body{align-items:center}
+  }
+
+  /* —— inline 手绘 icon 通用尺寸 —— */
+  .ic{display:inline-block;vertical-align:-2px;width:1em;height:1em;
+    stroke:currentColor;stroke-width:1.5;fill:none;
+    stroke-linecap:round;stroke-linejoin:round}
+  .ic-sm{width:.85em;height:.85em;vertical-align:-1px}
+  .ic-lg{width:1.1em;height:1.1em;vertical-align:-3px}
+
+  /* nav bar */
+  .navbar{
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    padding:14px 16px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  .navbar .back{
+    border:0;background:transparent;padding:0;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    color:var(--ink-soft);text-transform:uppercase;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .navbar .back .ic{color:var(--ink-soft);width:13px;height:13px;vertical-align:-2px}
+  /* v3: 标题改 sans，去 italic */
+  .navbar .title{
+    justify-self:center;
+    font-family:var(--sans);font-size:16px;font-weight:600;color:var(--ink);
+    letter-spacing:.005em;
+  }
+  .navbar .share{justify-self:end;display:flex;align-items:center}
+  .navbar .share svg{display:block;width:22px;height:22px}
+
+  /* status hero */
+  .status-hero{
+    padding:20px 18px 18px;
+    border-bottom:1px solid var(--line);
+  }
+  .status-hero .pill-lg{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    padding:5px 10px;border-radius:3px;font-weight:600;
+    background:var(--ok-bg);color:var(--ok);
+    border:1px solid color-mix(in oklab, var(--ok) 32%, transparent);
+  }
+  .status-hero .pill-lg .ic{width:13px;height:13px;vertical-align:-2px}
+  /* v3: verdict 改 sans，去 italic；字号 +2 + weight 加重以保留情绪强度 */
+  .verdict{
+    margin-top:12px;
+    font-family:var(--sans);font-size:22px;line-height:1.38;
+    color:var(--ink);letter-spacing:-.005em;font-weight:600;
+  }
+  .verdict b{font-weight:700;color:var(--t1);
+    border-bottom:1.5px solid color-mix(in oklab, var(--ok) 50%, transparent);
+    padding-bottom:1px;
+  }
+  .meta-pills{
+    margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;
+    font-family:var(--mono);font-size:9.5px;color:var(--t3);letter-spacing:.06em;
+  }
+  .meta-pills span{
+    padding:3px 7px;border:1px solid var(--line);border-radius:3px;
+    background:#F7F5EE;
+  }
+  .meta-pills span b{color:var(--t1);font-weight:500}
+  .meta-pills span.accent b{color:var(--ink)}
+
+  /* section heads — 一直就是 mono，不动 */
+  .sec-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:18px 20px 8px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    color:var(--ink-soft);text-transform:uppercase;
+    border-bottom:1px solid var(--hairline);
+  }
+  .sec-head .tag{color:var(--ink);font-weight:600}
+  .sec-head .ic{width:12px;height:12px;vertical-align:-2px;margin-left:4px}
+  .sec-head.soft{color:var(--t4)}
+  .sec-head.soft .tag{color:var(--t3)}
+
+  .sec{
+    padding:14px 20px 18px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .sec:last-of-type{border-bottom:1px solid var(--line)}
+
+  .detail{
+    font-family:var(--sans);font-size:13px;
+    color:var(--t2);line-height:1.6;
+  }
+  .detail b{color:var(--t1);font-weight:600}
+
+  .chips{
+    margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;
+    font-family:var(--mono);font-size:9.5px;color:var(--t3);letter-spacing:.06em;
+  }
+  .chips span{
+    padding:2px 6px;border:1px solid var(--line);border-radius:3px;
+    background-color:#F7F5EE;
+  }
+  .chips span b{color:var(--t1);font-weight:500}
+  .chips.warn span{background:color-mix(in oklab, var(--cond) 10%, var(--paper));
+    border-color:color-mix(in oklab, var(--cond) 25%, var(--line))}
+  .chips.warn span b{color:var(--cond)}
+
+  /* v3: todo 去 italic */
+  .todo{
+    margin-top:10px;
+    font-family:var(--sans);font-size:12px;
+    color:var(--ink);line-height:1.5;
+  }
+  .todo::before{content:"→ ";color:var(--ink-soft);margin-right:2px}
+  .todo.accent{color:var(--ink)}
+  .todo.warn{color:var(--cond)}
+  .todo.warn::before{color:var(--cond)}
+
+  /* B · checklist */
+  .checklist{display:flex;flex-direction:column;gap:0;margin-top:4px}
+  .check-item{
+    display:grid;grid-template-columns:auto 1fr auto;gap:12px;
+    padding:11px 0;align-items:start;
+    border-bottom:1px dashed var(--hairline);
+  }
+  .check-item:last-child{border-bottom:none}
+  /* v3: checkbox 改回手绘空心方框（未勾用 ink，已勾用 OK 色） */
+  .check-box{
+    width:18px;height:18px;display:block;margin-top:0;color:var(--ink);
+  }
+  .check-box svg{
+    display:block;width:18px;height:18px;
+    fill:none;stroke:currentColor;stroke-width:1.5;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  .check-box.done{color:var(--ok)}
+  .check-body{
+    font-family:var(--sans);font-size:13px;color:var(--t1);line-height:1.5;
+  }
+  .check-body .when{
+    display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+    color:var(--cond);text-transform:uppercase;margin-bottom:2px;font-weight:600;
+  }
+  .check-meta{
+    font-family:var(--mono);font-size:9.5px;color:var(--t4);letter-spacing:.06em;
+    text-align:right;white-space:nowrap;padding-top:3px;
+  }
+
+  /* v3: done-line 去 italic */
+  .done-line{
+    margin-top:10px;display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--sans);font-size:12px;color:var(--ok);
+  }
+  .done-line .ic{color:var(--ok);width:14px;height:14px}
+
+  /* D · timeline */
+  .timeline{
+    margin-top:6px;position:relative;
+    padding-left:20px;
+  }
+  .timeline::before{
+    content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;
+    background:var(--line-2);
+  }
+  .node{
+    position:relative;padding:0 0 18px 0;
+  }
+  .node:last-child{padding-bottom:4px}
+  .node::before{
+    content:"";position:absolute;left:-20px;top:5px;
+    width:12px;height:12px;border-radius:50%;
+    background:var(--paper);border:1.5px solid var(--ink-soft);
+  }
+  .node.key::before{
+    background:var(--cond);border-color:var(--cond);
+    box-shadow:0 0 0 3px color-mix(in oklab, var(--cond) 20%, transparent);
+  }
+  .node.dep::before{
+    background:var(--ink);border-color:var(--ink);
+  }
+  .node-when{
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    color:var(--t3);text-transform:uppercase;font-weight:600;
+  }
+  .node.key .node-when{color:var(--cond)}
+  .node.dep .node-when{color:var(--ink)}
+  .node-title{
+    margin-top:3px;
+    font-family:var(--sans);font-size:13.5px;color:var(--t1);line-height:1.45;
+  }
+  .node-title b{font-weight:600}
+  .node-flag{
+    display:inline-block;margin-left:6px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--cond);font-weight:600;
+    padding:1px 5px;border:1px solid color-mix(in oklab, var(--cond) 30%, transparent);
+    border-radius:3px;background:var(--cond-bg);
+  }
+  .node-chips{
+    margin-top:7px;display:flex;flex-wrap:wrap;gap:5px;
+    font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.06em;
+  }
+  .node-chips span{
+    padding:2px 5px;border:1px solid var(--line);border-radius:3px;
+    background:#F7F5EE;
+  }
+  .node-chips span b{color:var(--t1);font-weight:500}
+
+  /* v3 · CTA block — 路径 B：单一主按钮 + 一行渠道说明 */
+  .cta-block{
+    margin-top:6px;padding:14px 0 0;
+    border-top:1px solid var(--hairline);
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .btn{
+    padding:13px 0;text-align:center;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    border-radius:6px;cursor:pointer;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn.primary{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+  .btn.primary .ic{color:#fff;width:14px;height:14px;vertical-align:-2px}
+  .cta-hint{
+    font-family:var(--sans);font-size:11.5px;color:var(--t3);line-height:1.5;
+    text-align:center;
+  }
+
+  /* E · book — visually demoted */
+  .sec.book{padding-top:12px;padding-bottom:14px}
+  .sec.book .links{
+    display:flex;flex-direction:column;gap:7px;margin-top:4px;
+  }
+  .sec.book .links a{
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+    color:var(--t2);text-decoration:none;
+    padding:7px 9px;border:1px solid var(--line);border-radius:4px;
+    display:flex;justify-content:space-between;align-items:center;
+    background-color:var(--paper);
+  }
+  .sec.book .links a .arr{color:var(--t4);display:inline-flex;align-items:center}
+  .sec.book .links a .arr svg{width:12px;height:12px}
+
+  .foot{
+    padding:10px 16px 14px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--t4);
+    display:flex;justify-content:space-between;
+    border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+  <!--
+    手绘单线 icon symbol 库 — 与 hero 狗 mark 同笔触：
+    stroke-width 1.5, linecap/linejoin round, 刻意有点歪、不强求几何对称
+  -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- 铃铛 -->
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M6.2 16.6 C 6.5 12.5, 7 9.8, 9 8 C 10.4 6.7, 11.3 6.4, 12 6.3
+                 C 12.8 6.4, 13.7 6.8, 15 8 C 17 9.8, 17.5 12.6, 17.9 16.6
+                 L 6.2 16.6 Z"/>
+        <path d="M5.6 16.6 L 18.4 16.7"/>
+        <path d="M10.6 19 C 11 19.8, 13 19.9, 13.5 19"/>
+        <path d="M12 6.3 L 12 4.5"/>
+      </symbol>
+      <!-- 对勾 -->
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5.5 12.8 L 10 17 L 18.6 7.4"/>
+      </symbol>
+      <!-- 交叉 / 错号 -->
+      <symbol id="i-cross" viewBox="0 0 24 24">
+        <path d="M6.5 6.8 L 17.6 17.5"/>
+        <path d="M17.4 6.6 L 6.6 17.6"/>
+      </symbol>
+      <!-- 警告 三角感叹号 -->
+      <symbol id="i-warn" viewBox="0 0 24 24">
+        <path d="M12 4.5 L 21 19.5 L 3.1 19.6 Z"/>
+        <path d="M12 10 L 12 14.6"/>
+        <circle cx="12" cy="17.1" r="0.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 未勾复选框 — UI 控件，几何方框（非手绘签名，故不刻意保留不完美）-->
+      <symbol id="i-box" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="1.5"/>
+      </symbol>
+      <!-- 已勾复选框 — 同款几何方框 + 干净的 check -->
+      <symbol id="i-box-check" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="1.5"/>
+        <polyline points="8.5 12.5 11 15 16 9"/>
+      </symbol>
+      <!-- 左箭头 / 返回 -->
+      <symbol id="i-arr-left" viewBox="0 0 24 24">
+        <path d="M19 12 L 4.5 12"/>
+        <path d="M9.5 6.6 L 4.3 12 L 9.4 17.5"/>
+      </symbol>
+      <!-- 外链斜箭头 -->
+      <symbol id="i-arr-up-right" viewBox="0 0 24 24">
+        <path d="M7 17 L 17.3 6.8"/>
+        <path d="M9.5 6.7 L 17.4 6.6 L 17.3 14.6"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="device">
+    <div class="screen">
+
+    <!-- 1 · nav bar -->
+    <div class="navbar">
+      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='/results.html?dest=PEK&species=dog&weight=5'">
+        <svg class="ic"><use href="#i-arr-left"/></svg>
+        返回
+      </button>
+      <div class="title">飞机客舱</div>
+      <div class="share" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="6" cy="12" r="2.4" stroke="#1B365D" stroke-width="1.6"/>
+          <circle cx="17" cy="6" r="2.4" stroke="#1B365D" stroke-width="1.6"/>
+          <circle cx="17" cy="18" r="2.4" stroke="#1B365D" stroke-width="1.6"/>
+          <path d="M8 11 L15 7 M8 13 L15 17" stroke="#1B365D" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2 · status hero -->
+    <section class="status-hero">
+      <span class="pill-lg">
+        <svg class="ic"><use href="#i-check"/></svg>
+        OK · 客舱可带
+      </span>
+      <div class="verdict">
+        政策支持<b>&nbsp;客舱携带&nbsp;</b>，毛孩子全程在身边。
+      </div>
+      <div class="meta-pills">
+        <span>行程 <b>杭州 → 北京 · 1280km</b></span>
+        <span class="accent">出发 <b>6/17 (T-5)</b></span>
+        <span>狗 <b>比熊 5kg</b></span>
+        <span>航班 <b>首都 JD5907</b></span>
+      </div>
+    </section>
+
+    <!-- 3 · A · 为什么 -->
+    <div class="sec-head">
+      <span><span class="tag">A</span> · 为什么可以</span>
+      <span>WHY OK</span>
+    </div>
+    <section class="sec">
+      <div class="detail">
+        5kg 在客舱限重内（HU/CZ/MF/JD 均 ≤7kg）；杭州萧山在 4 家始发白名单内，<b>客舱直达可带</b>，毛孩子全程在你身边。
+      </div>
+      <div class="chips">
+        <span>限重 <b>5/7kg ✓</b></span>
+        <span>始发 <b>杭州 ✓</b></span>
+        <span>宠物费 <b>¥1299 起</b></span>
+      </div>
+      <div class="todo">查看政策原文：<a href="https://jdair.net/micro/main/help/6836d2389b38d44c7ad3c0c0" target="_blank" style="color:var(--ink);text-decoration:underline">首都航</a> · <a href="https://www.hnair.com/adnews/cwkcgafu/" target="_blank" style="color:var(--ink);text-decoration:underline">海航</a> · <a href="https://www.csair.com/mcms/mcmsNewSite/zh/cn/build/index.html?page=pet_cabin&title=%E7%88%B1%E5%AE%A0%E8%BF%9B%E5%AE%A2%E8%88%B1" target="_blank" style="color:var(--ink);text-decoration:underline">南航</a> · <a href="https://www.xiamenair.com/brandnew_CN/raw-content-page/98427.html" target="_blank" style="color:var(--ink);text-decoration:underline">厦航</a></div>
+    </section>
+
+    <!-- 4 · B · 怎么变 -->
+    <div class="sec-head">
+      <span><span class="tag">B</span> · 怎么把它变成可以</span>
+      <span>TURN OK</span>
+    </div>
+    <section class="sec">
+      <div class="checklist">
+        <div class="check-item">
+          <span class="check-box"><svg><use href="#i-box"/></svg></span>
+          <div class="check-body">
+            <span class="when">6/15 前 · 必办</span>
+            向航司确认客舱宠物服务办理方式
+          </div>
+          <div class="check-meta">~2h<br>¥120</div>
+        </div>
+        <div class="check-item">
+          <span class="check-box"><svg><use href="#i-box"/></svg></span>
+          <div class="check-body">
+            <span class="when">6/15 前 · 必办</span>
+            办宠物检疫证（杭州 13 个申报点，承运当日有效）
+          </div>
+          <div class="check-meta">~2h<br>¥120</div>
+        </div>
+        <div class="check-item">
+          <span class="check-box"><svg><use href="#i-box"/></svg></span>
+          <div class="check-body">
+            <span class="when">6/15 前 · 必办</span>
+            软箱符合 35×28×24cm 上限（前排座椅下
+            <svg class="ic ic-sm" style="color:var(--ink-soft)"><use href="#i-arr-up-right"/></svg>）
+          </div>
+          <div class="check-meta">~10min<br>¥260</div>
+        </div>
+        <div class="check-item">
+          <span class="check-box"><svg><use href="#i-box"/></svg></span>
+          <div class="check-body">
+            <span class="when">6/15 – 6/16</span>
+            体检 + 疫苗本（部分航司核验）
+          </div>
+          <div class="check-meta">~1h<br>¥200</div>
+        </div>
+        <div class="check-item">
+          <span class="check-box"><svg><use href="#i-box"/></svg></span>
+          <div class="check-body">
+            <span class="when">6/15 当天</span>
+            提前 2h 到机场，客舱宠物随身值机
+          </div>
+          <div class="check-meta">~2h<br>¥1430</div>
+        </div>
+      </div>
+      <div class="done-line">
+        <svg class="ic"><use href="#i-check"/></svg>
+        全部完成后，本趟可视为 OK
+      </div>
+    </section>
+
+    <!-- 5 · C · 失败概率 -->
+    <div class="sec-head">
+      <span><span class="tag">C</span> · 你需要知道的风险</span>
+      <span>FAIL RISK</span>
+    </div>
+    <section class="sec">
+      <div class="detail">
+        客舱宠物服务通常需要提前申请，不同航司的受理时间、费用和确认方式不同。出票前先看清规则，能减少后续改签成本。
+      </div>
+      <div class="chips warn">
+        <span>申请 <b>需提前</b></span>
+        <span>最低 <b>CZ ¥1299</b></span>
+        <span>备选 <b>高铁 ¥460</b></span>
+      </div>
+      <div class="todo warn">申请不顺？查看高铁托运或自驾备选</div>
+    </section>
+
+    <!-- 6 · D · 时间轴 + 提醒 — 视觉重心 -->
+    <div class="sec-head">
+      <span><span class="tag">D</span> · 你的时间轴</span>
+      <span>TIMELINE</span>
+    </div>
+    <section class="sec">
+      <div class="timeline">
+
+        <div class="node key">
+          <div class="node-when">T-5 · 6/15 周日</div>
+          <div class="node-title">
+            客舱宠物申请 + 检疫证 + 软箱确认
+            <span class="node-flag">先核规则</span>
+          </div>
+          <div class="node-chips">
+            <span>办理点 <b>OTA平台 + 动物检疫申报点</b></span>
+            <span>材料 <b>3 项</b></span>
+            <span>耗时 <b>~3h</b></span>
+          </div>
+        </div>
+
+        <div class="node">
+          <div class="node-when">T-2 · 6/15 周日</div>
+          <div class="node-title">开始体检窗口</div>
+          <div class="node-chips">
+            <span>办理点 <b>宠物医院</b></span>
+            <span>材料 <b>1 项</b></span>
+            <span>耗时 <b>~1h</b></span>
+          </div>
+        </div>
+
+        <div class="node">
+          <div class="node-when">T-1 · 6/16 周一</div>
+          <div class="node-title">完成体检 + 内外驱虫</div>
+          <div class="node-chips">
+            <span>办理点 <b>宠物医院</b></span>
+            <span>材料 <b>2 项</b></span>
+            <span>耗时 <b>~1h</b></span>
+          </div>
+        </div>
+
+        <div class="node dep">
+          <div class="node-when">T-0 · 7/20 周一 · 出发</div>
+          <div class="node-title"><b>提前 2 小时</b>到机场，客舱随身值机</div>
+          <div class="node-chips">
+            <span>办理点 <b>萧山 T4</b></span>
+            <span>材料 <b>5 项</b></span>
+            <span>耗时 <b>~3h</b></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!--
+        v3 CTA：单一主按钮 + 一行 small 渠道说明（路径 B）。
+        删除"（免费）"标签、删除 push toggle UI。
+        实际渠道选择由按钮触发后的 channel selector 处理（不在本 wireframe 内）。
+      -->
+      <div class="cta-block">
+        <div class="btn primary">
+          <svg class="ic"><use href="#i-bell"/></svg>
+          开启 deadline 提醒
+        </div>
+        <div class="cta-hint">会同步到日历，也可开启 push 通知</div>
+      </div>
+    </section>
+
+    <!-- 7 · E · 准备好了 → 去订票 (降级) -->
+    <div class="sec-head soft">
+      <span><span class="tag">E</span> · 准备好了，去订票</span>
+      <span>BOOK</span>
+    </div>
+    <section class="sec book">
+      <div class="links">
+        <a href="#">跳转飞猪预订 JD5907
+          <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
+        <a href="#">拨 95375 首都航客服
+          <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>SRC: flyai · Airtable · HU/CZ/MF/JD</span>
+      <span>UPDATED 05/11 09:41</span>
+    </div>
+
+    </div>
+  </div>
+</body>
+</html>

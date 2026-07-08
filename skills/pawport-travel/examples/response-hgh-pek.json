@@ -1,0 +1,85 @@
+{
+  "query": {
+    "origin": "HGH",
+    "destination": "PEK",
+    "od_label": "杭州 → 北京",
+    "depart_date": "2026-07-20",
+    "pet": {
+      "species": "dog",
+      "breed": "比熊",
+      "weight_kg": 5,
+      "is_brachycephalic": false
+    }
+  },
+  "summary": {
+    "headline": "杭州到北京，5kg 狗有 3 种可行方式",
+    "recommended_mode": "flight",
+    "reason": "政策支持客舱携带，毛孩子全程在身边。可选航司：南航/厦航/首航/海航"
+  },
+  "modes": [
+    {
+      "mode": "flight",
+      "title": "飞机客舱",
+      "status": "ok",
+      "cost_total": 1819,
+      "eta_minutes": 138,
+      "accompany": true,
+      "detail": "政策支持客舱携带，毛孩子全程在身边。可选航司：南航/厦航/首航/海航",
+      "chips": [
+        "人票约 ¥520",
+        "宠物费 ¥1299 起",
+        "需按航司要求申请"
+      ],
+      "next_actions": [
+        "跳转飞猪预订人票",
+        "查看航司政策原文",
+        "准备软箱和检疫证明"
+      ]
+    },
+    {
+      "mode": "rail",
+      "title": "高铁托运",
+      "status": "cond",
+      "cost_total": 1104,
+      "eta_minutes": 402,
+      "accompany": false,
+      "detail": "可办理宠物托运，毛孩子在行李车厢，不能陪同。G2558/G824",
+      "chips": [
+        "人票约 ¥644",
+        "托运 ¥460",
+        "提前预约"
+      ],
+      "next_actions": [
+        "去 12306 查询宠物仓位",
+        "准备动物检疫合格证明",
+        "开车前 2h 到站办理"
+      ]
+    },
+    {
+      "mode": "drive",
+      "title": "自驾",
+      "status": "ok",
+      "cost_total": 624,
+      "eta_minutes": 768,
+      "accompany": true,
+      "detail": "1246km，毛孩子全程在身边。费用只计高德实测过路费，油/电另计。",
+      "chips": [
+        "过路 ¥624",
+        "1246km",
+        "油/电另计"
+      ],
+      "next_actions": [
+        "规划休息点",
+        "准备固定箱/安全带",
+        "每 90-120 分钟休息一次"
+      ]
+    }
+  ],
+  "data_meta": {
+    "policy_source": "Airtable airline-policies",
+    "rail_source": "12306 App 手动核验",
+    "drive_source": "高德路线",
+    "served_by": "POST /api/pawport/recommend",
+    "last_verified_at": "example"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "origin": "HGH",
+  "destination": "PEK",
+  "depart_date": "2026-07-20",
+  "pet": {
+    "species": "dog",
+    "breed": "比熊",
+    "weight_kg": 5,
+    "is_brachycephalic": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "endpoint": "https://<pawport-service-domain>/pawport-recommend.json",
+  "pair_with_live_search": "Use FlyAI or another live travel search source for current flights, trains, prices, and booking links.",
+  "notes": [
+    "Do not put Airtable tokens in this package.",
+    "Agents call the Pawport server; they do not read Pawport's Airtable directly.",
+    "Temporary demo domains may change, so replace the endpoint before sharing."
+  ]
+}

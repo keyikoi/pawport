@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pawport · 可行方案</title>
+  <link rel="stylesheet" href="/styles.css?v=clean3">
+</head>
+<body>
+  <main class="shell">
+    <section class="device">
+      <div class="screen">
+      <section class="hero">
+        <div>
+          <div class="brand brand-image">
+            <img src="/assets/pawport-wordmark-textured.png?v=1" alt="Pawport">
+          </div>
+          <p>Little paws, clear paths.</p>
+        </div>
+        <div class="mark mark-image" aria-hidden="true">
+          <img src="/assets/pawport-dog-hero-clean2.png?v=1" alt="">
+        </div>
+      </section>
+
+      <section class="summary">
+        <div>
+          <span class="route" id="resultTitle">杭州 → 北京</span>
+        </div>
+        <p id="resultMeta">读取中</p>
+      </section>
+
+      <section class="meta-grid">
+        <div class="cell"><label>Pet</label><value id="petCell">—</value></div>
+        <div class="cell"><label>Date</label><value id="dateCell">07/20</value></div>
+        <div class="cell"><label>Dist.</label><value id="distanceCell">—</value></div>
+        <div class="cell"><label>Modes</label><value>3</value></div>
+      </section>
+
+      <div class="section-head">
+        <span>Mode</span>
+        <span class="num">Cost</span>
+        <span class="num">ETA</span>
+      </div>
+
+      <section id="modes" class="modes" aria-live="polite"></section>
+
+      <section class="recbar">
+        <span>推荐 · <b id="recName">读取中</b></span>
+        <span id="recReason">按可陪同 / 时间 / 成本排序</span>
+      </section>
+
+      <section class="actions single">
+        <button class="btn ghost" type="button" onclick="location.href='/'">重选</button>
+      </section>
+
+        <footer class="foot">
+          <span>SRC: Airtable · 12306 · 高德</span>
+          <span id="updated">—</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+  <script src="/results.js"></script>
+</body>
+</html>

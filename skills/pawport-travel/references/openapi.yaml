@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  title: Pawport Travel Skill API
+  version: "0.1.0"
+  description: Pet travel feasibility for Hangzhou-origin cat/dog trips. Pair with FlyAI or another live travel search source for actual flight and train candidates.
+servers:
+  - url: https://<pawport-service-domain>
+paths:
+  /pawport-recommend.json:
+    post:
+      operationId: recommendPetTravel
+      summary: Recommend pet travel modes
+      description: Compare flight cabin, rail pet transport, and driving for a Hangzhou-origin pet trip. This endpoint gives pet-specific feasibility and next actions; it does not replace live ticket search.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PawportRequest"
+            example:
+              origin: HGH
+              destination: PEK
+              depart_date: "2026-07-20"
+              pet:
+                species: dog
+                breed: 比熊
+                weight_kg: 5
+                is_brachycephalic: false
+      responses:
+        "200":
+          description: Pet travel recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PawportResponse"
+components:
+  schemas:
+    PawportRequest:
+      type: object
+      required: [origin, destination, pet]
+      properties:
+        origin:
+          type: string
+          enum: [HGH]
+        destination:
+          type: string
+          enum: [SHA, PEK, CTU, DLI, CAN, SZX]
+        depart_date:
+          type: string
+          format: date
+        pet:
+          type: object
+          required: [species, weight_kg]
+          properties:
+            species:
+              type: string
+              enum: [dog, cat]
+            breed:
+              type: string
+            weight_kg:
+              type: number
+            is_brachycephalic:
+              type: boolean
+    PawportResponse:
+      type: object
+      required: [query, summary, modes, data_meta]
+      properties:
+        query:
+          $ref: "#/components/schemas/PawportQuery"
+        summary:
+          $ref: "#/components/schemas/Summary"
+        modes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mode"
+        data_meta:
+          $ref: "#/components/schemas/DataMeta"
+    PawportQuery:
+      type: object
+      properties:
+        origin:
+          type: string
+        destination:
+          type: string
+        od_label:
+          type: string
+        depart_date:
+          type: string
+          nullable: true
+        pet:
+          type: object
+          properties:
+            species:
+              type: string
+              enum: [dog, cat]
+            breed:
+              type: string
+              nullable: true
+            weight_kg:
+              type: number
+            is_brachycephalic:
+              type: boolean
+              nullable: true
+    Summary:
+      type: object
+      properties:
+        headline:
+          type: string
+        recommended_mode:
+          type: string
+          nullable: true
+        reason:
+          type: string
+    DataMeta:
+      type: object
+      properties:
+        policy_source:
+          type: string
+        rail_source:
+          type: string
+        drive_source:
+          type: string
+        served_by:
+          type: string
+        last_verified_at:
+          type: string
+    Mode:
+      type: object
+      required: [mode, status, title, cost_total, eta_minutes, accompany, detail, next_actions]
+      properties:
+        mode:
+          type: string
+          enum: [flight, rail, drive]
+        status:
+          type: string
+          enum: [ok, cond, no]
+        title:
+          type: string
+        cost_total:
+          type: number
+          nullable: true
+        eta_minutes:
+          type: integer
+          nullable: true
+        accompany:
+          type: boolean
+        detail:
+          type: string
+        chips:
+          type: array
+          items:
+            type: string
+        next_actions:
+          type: array
+          items:
+            type: string
+        carriers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Carrier"
+    Carrier:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        pet_fee:
+          type: number
+          nullable: true
+        price_detail:
+          type: string
+        source_url:
+          type: string
+        carrier:
+          type: object
+          properties:
+            w:
+              type: number
+            d:
+              type: number
+            h:
+              type: number
