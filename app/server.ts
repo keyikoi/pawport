@@ -82,6 +82,47 @@ interface SkillRecommendRequest {
   };
 }
 
+function unsupportedSkillResponse(input: SkillRecommendRequest, reason: string) {
+  const origin = (input.origin ?? 'HGH').toUpperCase();
+  const dest = (input.destination ?? 'PEK').toUpperCase();
+  const species = input.pet?.species ?? 'dog';
+  const weight = input.pet?.weight_kg ?? 5;
+  return {
+    query: {
+      origin,
+      destination: dest,
+      od_label: `${origin === 'HGH' ? '杭州' : origin} → ${dest}`,
+      depart_date: input.depart_date ?? null,
+      pet: {
+        species,
+        breed: input.pet?.breed ?? null,
+        weight_kg: weight,
+        is_brachycephalic: input.pet?.is_brachycephalic ?? null,
+      },
+    },
+    summary: {
+      headline: '这条路线 Pawport v1 暂未覆盖',
+      recommended_mode: null,
+      reason,
+    },
+    modes: [],
+    next_actions: [
+      '先用 FlyAI / OTA 查询实时航班或火车候选',
+      '不要把 Pawport 未覆盖路线判断为可行或不可行',
+      '可记录这条路线，作为后续扩城和补数对象',
+    ],
+    data_meta: {
+      policy_source: 'Pawport v1 scope guard',
+      rail_source: 'not evaluated',
+      drive_source: 'not evaluated',
+      served_by: 'POST /api/pawport/recommend',
+      coverage_status: 'unsupported_route',
+      supported_destinations: DEST_CODES,
+      last_verified_at: new Date().toISOString(),
+    },
+  };
+}
+
 interface FlightSearchResult {
   source: 'flyai' | 'fallback';
   flights: FlightOption[];
@@ -484,9 +525,14 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
 
 async function skillRecommend(input: SkillRecommendRequest) {
   const origin = (input.origin ?? 'HGH').toUpperCase();
-  if (origin !== 'HGH') throw new Error(`v1 仅支持杭州出发：${origin}`);
+  if (origin !== 'HGH') {
+    return unsupportedSkillResponse(input, `Pawport v1 目前只覆盖杭州出发，还没有覆盖 ${origin} 出发。`);
+  }
 
   const dest = (input.destination ?? 'PEK').toUpperCase();
+  if (!DEST_CODES.includes(dest as DestCode)) {
+    return unsupportedSkillResponse(input, `Pawport v1 目前覆盖 ${DEST_CODES.join('/')}，还没有覆盖 ${dest}。`);
+  }
   const species = input.pet?.species ?? 'dog';
   const weight = input.pet?.weight_kg ?? 5;
   const url = new URL('http://pawport.local/api/recommend');

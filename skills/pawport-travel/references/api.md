@@ -43,7 +43,7 @@ Fields:
 | Field | Required | Notes |
 |---|---|---|
 | `origin` | yes | v1 supports `HGH` only |
-| `destination` | yes | `SHA`, `PEK`, `CTU`, `DLI`, `CAN`, `SZX` |
+| `destination` | yes | v1 route data covers `SHA`, `PEK`, `CTU`, `DLI`, `CAN`, `SZX`; other codes return a structured "not covered yet" response |
 | `depart_date` | no | Use ISO date when known |
 | `pet.species` | yes | `dog` or `cat` |
 | `pet.weight_kg` | yes | Required for cabin feasibility |
@@ -78,6 +78,7 @@ Mode fields:
 
 ## Interpretation Rules
 
+- If `summary.recommended_mode` is `null` and `modes` is empty, Pawport has not covered this route yet. Say that clearly and do not infer availability.
 - `ok`: can be presented as available under current data.
 - `cond`: usable with extra confirmation or offline step.
 - `no`: do not recommend as a route.

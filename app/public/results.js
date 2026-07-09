@@ -14,6 +14,19 @@ let currentParams = new URLSearchParams(location.search);
 
 const statusLabel = { ok: 'OK', cond: 'COND', no: 'NO' };
 const speciesLabel = { dog: '狗', cat: '猫' };
+const destinations = {
+  PEK: { name: '北京', distance_km: 1246 },
+  SHA: { name: '上海', distance_km: 176 },
+  CAN: { name: '广州', distance_km: 1250 },
+  SZX: { name: '深圳', distance_km: 1290 },
+  CTU: { name: '成都', distance_km: 1858 },
+  DLI: { name: '大理', distance_km: 2350 },
+};
+
+function destinationFromParams(params) {
+  const code = params.get('dest') || 'PEK';
+  return { code, ...(destinations[code] || destinations.PEK) };
+}
 
 function money(value) {
   return value === null || value === undefined ? '—' : `¥${Math.round(value).toLocaleString('zh-CN')}`;
@@ -82,9 +95,10 @@ function updateRecommend() {
 function fallbackRecommendation(params) {
   const species = params.get('species') || 'dog';
   const weight = Number(params.get('weight') || 5);
+  const destination = destinationFromParams(params);
   return {
     origin: { code: 'HGH', name: '杭州' },
-    destination: { code: params.get('dest') || 'PEK', name: '北京', distance_km: 1246 },
+    destination,
     pet: { species, weight_kg: weight },
     updated_at: new Date().toISOString(),
     recommend: 'flight',
@@ -115,11 +129,11 @@ function fallbackRecommendation(params) {
         mode: 'drive',
         status: 'ok',
         title: '自驾',
-        cost: 624,
-        eta_h: 12.8,
+        cost: destination.code === 'SHA' ? 86 : 624,
+        eta_h: destination.code === 'SHA' ? 2.6 : 12.8,
         accompany: true,
-        detail: '1246km，毛孩子全程在身边。费用只计高德实测过路费，油/电另计。',
-        chips: ['过路 ¥624', '1246km', '油/电另计'],
+        detail: `${destination.distance_km}km，毛孩子全程在身边。费用只计高德实测过路费，油/电另计。`,
+        chips: [`${destination.distance_km}km`, '过路费估算', '油/电另计'],
         next_actions: ['规划休息点', '准备固定箱/安全带', '每 90-120 分钟休息一次'],
       },
     ],

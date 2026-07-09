@@ -30,12 +30,13 @@ function dateSubText(dateText, weekday) {
 }
 
 function openSheet(id) {
-  const dialog = document.querySelector(`#${id}`);
-  if (dialog && !dialog.open) dialog.showModal();
+  const sheet = document.querySelector(`#${id}`);
+  if (sheet) sheet.hidden = false;
 }
 
 function closeSheet(node) {
-  node.closest('dialog')?.close();
+  const sheet = node.closest('.sheet');
+  if (sheet) sheet.hidden = true;
 }
 
 function syncStateButtons(state) {
@@ -96,9 +97,9 @@ document.querySelectorAll('[data-close]').forEach((button) => {
   button.addEventListener('click', () => closeSheet(button));
 });
 
-document.querySelectorAll('.sheet').forEach((dialog) => {
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
+document.querySelectorAll('.sheet').forEach((sheet) => {
+  sheet.addEventListener('click', (event) => {
+    if (event.target === sheet) sheet.hidden = true;
   });
 });
 

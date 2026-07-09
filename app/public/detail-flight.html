@@ -607,7 +607,7 @@
 
     <!-- 1 · nav bar -->
     <div class="navbar">
-      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='results.html?dest=PEK&species=dog&weight=5'">
+      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='results.html' + location.search">
         <svg class="ic"><use href="#i-arr-left"/></svg>
         返回
       </button>
@@ -632,7 +632,7 @@
         这趟可以选<b>&nbsp;客舱携带&nbsp;</b>，毛孩子全程在身边。
       </div>
       <div class="meta-pills">
-        <span>行程 <b>杭州 → 北京</b></span>
+        <span>行程 <b id="routeMeta">杭州 → 北京</b></span>
         <span class="accent">出发 <b id="flightDateMeta">7月20日 周一</b></span>
       </div>
     </section>
@@ -879,6 +879,16 @@
   <script>
     const params = new URLSearchParams(location.search);
     const departDate = params.get('date') || '2026-07-20';
+    const destinations = {
+      PEK: { name: '北京', flightAirport: '北京首都 T2', distance: 1246 },
+      SHA: { name: '上海', flightAirport: '上海虹桥 T2', distance: 176 },
+      CAN: { name: '广州', flightAirport: '广州白云 T2', distance: 1250 },
+      SZX: { name: '深圳', flightAirport: '深圳宝安 T3', distance: 1290 },
+      CTU: { name: '成都', flightAirport: '成都天府 T2', distance: 1858 },
+      DLI: { name: '大理', flightAirport: '大理凤仪机场', distance: 2350 },
+    };
+    const destination = destinations[params.get('dest') || 'PEK'] || destinations.PEK;
+    const fallbackFlightNos = new Set(['HU7378', 'MF8129', 'HU7578']);
     const policyUrls = {
       HU: 'https://www.hnair.com/adnews/cwkcgafu/',
       MF: 'https://www.xiamenair.com/brandnew_CN/raw-content-page/98427.html',
@@ -1027,6 +1037,16 @@
       if (before) before.textContent = `${formatDate(date)}前`;
     }
 
+    function hydrateRoute() {
+      document.querySelector('#routeMeta').textContent = `杭州 → ${destination.name}`;
+      document.querySelector('#fallbackModesLink').href = `results.html?${new URLSearchParams({
+        dest: params.get('dest') || 'PEK',
+        species: params.get('species') || 'dog',
+        weight: params.get('weight') || '5',
+        date: departDate,
+      }).toString()}`;
+    }
+
     function durationText(minutes) {
       const h = Math.floor(minutes / 60);
       const m = minutes % 60;
@@ -1035,6 +1055,20 @@
 
     function priceText(price) {
       return price === null || price === undefined ? '—' : `¥${Math.round(price).toLocaleString('zh-CN')}`;
+    }
+
+    function routeFlightSearchUrl() {
+      const query = new URLSearchParams({
+        depCityName: '杭州',
+        arrCityName: destination.name,
+        depDate: departDate,
+      });
+      return `https://www.fliggy.com/flight?${query.toString()}`;
+    }
+
+    function bookingUrlFor(flight) {
+      const isBeijingFallback = (params.get('dest') || 'PEK') !== 'PEK' && fallbackFlightNos.has(flight.flight_no);
+      return isBeijingFallback ? routeFlightSearchUrl() : (flight.booking_url || routeFlightSearchUrl());
     }
 
     function minutesOf(time) {
@@ -1055,11 +1089,14 @@
     function renderFlight(flight) {
       selectedFlight = flight;
       const rule = airlineRules[flight.airline_code] || airlineRules.HU;
+      const arrAirport = params.get('dest') && params.get('dest') !== 'PEK'
+        ? destination.flightAirport
+        : flight.arr_airport;
       document.querySelector('#flightCarrierTitle').textContent = `${flight.airline_name} ${flight.flight_no}`;
       document.querySelector('#flightDepTime').textContent = flight.dep_time;
       document.querySelector('#flightArrTime').textContent = flight.arr_time;
       document.querySelector('#flightDepPlace').textContent = flight.dep_airport;
-      document.querySelector('#flightArrPlace').textContent = flight.arr_airport;
+      document.querySelector('#flightArrPlace').textContent = arrAirport;
       document.querySelector('#flightDuration').textContent = durationText(flight.duration_min);
       document.querySelector('#flightPrice').textContent = priceText(flight.ticket_price);
       document.querySelector('#petServiceFee').textContent = petServiceFees[flight.airline_code] || '以航司为准';
@@ -1074,8 +1111,9 @@
       agreementLink.hidden = !rule.agreementUrl;
       agreementLink.textContent = rule.agreementUrl ? '下载协议书' : '';
       agreementLink.href = rule.agreementUrl || '#';
-      document.querySelector('#flightBookingLink').href = flight.booking_url || '#';
-      document.querySelector('#continueBookingLink').href = flight.booking_url || '#';
+      const bookingUrl = bookingUrlFor(flight);
+      document.querySelector('#flightBookingLink').href = bookingUrl;
+      document.querySelector('#continueBookingLink').href = bookingUrl;
       document.querySelector('#continueBookingText').textContent = `预订 ${flight.flight_no} 人票`;
       document.querySelector('#petTicketLink').href = `tel:${rule.hotline}`;
       document.querySelector('#petTicketLinkText').textContent = rule.petTicketCta;
@@ -1094,7 +1132,7 @@
             <b>${flight.flight_no} · ${flight.airline_name}</b>
             <span>${priceText(flight.ticket_price)}</span>
           </div>
-          <div class="flight-option-sub">${flight.dep_time} ${flight.dep_airport} → ${flight.arr_time} ${flight.arr_airport} · ${durationText(flight.duration_min)}</div>
+          <div class="flight-option-sub">${flight.dep_time} ${flight.dep_airport} → ${flight.arr_time} ${(params.get('dest') && params.get('dest') !== 'PEK') ? destination.flightAirport : flight.arr_airport} · ${durationText(flight.duration_min)}</div>
         </button>
       `).join('');
       document.querySelectorAll('.flight-option').forEach((button) => {
@@ -1112,6 +1150,7 @@
       if (!requestParams.has('weight')) requestParams.set('weight', '5');
       if (!requestParams.has('date')) requestParams.set('date', departDate);
       document.querySelector('#fallbackModesLink').href = `results.html?${requestParams.toString()}`;
+      hydrateRoute();
       renderFlight(flights[0]);
       try {
         const response = await fetch(`/flight-search.json?${requestParams.toString()}`);

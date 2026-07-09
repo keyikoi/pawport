@@ -44,7 +44,7 @@ components:
           enum: [HGH]
         destination:
           type: string
-          enum: [SHA, PEK, CTU, DLI, CAN, SZX]
+          description: v1 route data covers SHA, PEK, CTU, DLI, CAN, SZX. Other destination codes return a structured not-covered response.
         depart_date:
           type: string
           format: date
@@ -75,6 +75,11 @@ components:
             $ref: "#/components/schemas/Mode"
         data_meta:
           $ref: "#/components/schemas/DataMeta"
+        next_actions:
+          type: array
+          description: Present when the route is outside current Pawport coverage.
+          items:
+            type: string
     PawportQuery:
       type: object
       properties:

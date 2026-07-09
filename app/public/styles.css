@@ -56,6 +56,7 @@ body{
   scrollbar-width:none;
 }
 .screen{
+  position:relative;
   width:100%;
   height:calc(100% + 63px);
   margin-top:-43px;
@@ -905,22 +906,30 @@ body{
 }
 
 .sheet{
-  width:min(390px, calc(100vw - 24px));
-  max-width:390px;
-  margin:auto auto 12px;
+  position:absolute;
+  inset:0;
+  z-index:40;
+  display:flex;
+  align-items:flex-end;
+  width:100%;
+  max-width:100%;
+  margin:0;
   padding:0;
   border:0;
-  background:transparent;
+  background:rgba(5,5,7,.54);
 }
-.sheet::backdrop{
-  background:rgba(15,17,21,.28);
+.sheet[hidden]{
+  display:none;
 }
 .sheet-card{
+  width:100%;
+  max-height:72%;
   border:1px solid var(--line-2);
-  border-radius:14px;
+  border-bottom:0;
+  border-radius:14px 14px 0 0;
   background:var(--paper);
   overflow:hidden;
-  box-shadow:0 18px 40px -26px rgba(20,22,40,.35);
+  box-shadow:0 -18px 44px -26px rgba(20,22,40,.42);
 }
 .sheet-head{
   display:flex;
@@ -935,12 +944,29 @@ body{
   color:var(--ink);
 }
 .sheet-head button{
-  border:0;
+  width:26px;
+  height:26px;
+  border:1px solid var(--ink);
+  border-radius:50%;
   background:transparent;
-  color:var(--ink-soft);
-  font-family:var(--mono);
-  font-size:10px;
-  letter-spacing:.12em;
+  color:transparent;
+  position:relative;
+  font-size:0;
+  flex:0 0 auto;
+}
+.sheet-head button::before,
+.sheet-head button::after{
+  content:"";
+  position:absolute;
+  left:7px;
+  top:12px;
+  width:10px;
+  height:1.5px;
+  border-radius:999px;
+  background:var(--t1);
+}
+.sheet-head button::before{transform:rotate(45deg)}
+.sheet-head button::after{transform:rotate(-45deg)}
 }
 .sheet-field{
   display:block;
@@ -992,6 +1018,8 @@ body{
 }
 .sheet-list{
   padding:6px 0 10px;
+  max-height:calc(72vh - 54px);
+  overflow:auto;
 }
 .sheet-list button{
   width:100%;
@@ -1024,6 +1052,28 @@ body{
   align-items:baseline;
   justify-content:space-between;
   gap:12px;
+}
+.summary-main{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.result-back{
+  width:26px;
+  height:26px;
+  border:0;
+  padding:0;
+  background:transparent;
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+}
+.result-back svg{
+  width:17px;
+  height:17px;
 }
 .route{
   font-family:var(--mono);

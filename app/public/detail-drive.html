@@ -474,7 +474,7 @@
 
     <!-- 1 · nav bar -->
     <div class="navbar">
-      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='results.html?dest=PEK&species=dog&weight=5&date=2026-07-20'">
+      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='results.html' + location.search">
         <svg class="ic"><use href="#i-arr-left"/></svg>
         返回
       </button>
@@ -499,14 +499,14 @@
         这条路<b>&nbsp;可以自驾&nbsp;</b>，毛孩子全程在身边。
       </div>
       <div class="meta-pills">
-        <span>行程 <b>杭州 → 北京</b></span>
-        <span class="accent">出发 <b>7月20日 周一</b></span>
+        <span>行程 <b id="driveRouteMeta">杭州 → 北京</b></span>
+        <span class="accent">出发 <b id="driveDateMeta">7月20日 周一</b></span>
       </div>
     </section>
 
     <!-- 3 · route -->
     <div class="sec-head">
-      <span>推荐路线 <b style="margin-left:7px;font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none;color:var(--t1);font-weight:650">1246km</b></span>
+      <span>推荐路线 <b id="driveDistanceTitle" style="margin-left:7px;font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none;color:var(--t1);font-weight:650">1246km</b></span>
       <span>高德</span>
     </div>
     <section class="sec">
@@ -518,7 +518,7 @@
           </div>
           <div class="duration">12h48m</div>
           <div class="time-block arr">
-            <div class="time">北京</div>
+            <div id="driveArrCity" class="time">北京</div>
             <div class="place">到达</div>
           </div>
         </div>
@@ -531,7 +531,7 @@
         自驾没有承运方准入限制，优势是全程陪同；代价是长途驾驶强度和路况不确定性。
       </div>
       <div class="chips">
-        <span>距离 <b>1246km</b></span>
+        <span>距离 <b id="driveDistanceChip">1246km</b></span>
         <span>陪同 <b>是</b></span>
         <span>费用 <b>仅计过路费</b></span>
       </div>
@@ -617,7 +617,7 @@
       <div class="timeline">
 
         <div class="node key">
-          <div class="node-when">7月20日前</div>
+          <div class="node-when" data-date-extra="前">7月20日前</div>
           <div class="node-title">
             路线、休息点和驾驶人确认
             <span class="node-flag">先排路程</span>
@@ -647,7 +647,7 @@
         </div>
 
         <div class="node dep">
-          <div class="node-when">7月20日 周一 · 出发</div>
+          <div class="node-when" data-date-offset="0" data-date-extra="出发">7月20日 周一 · 出发</div>
           <div class="node-title"><b>每 90–120 分钟</b>停车休息一次</div>
           <div class="node-chips">
             <span>办理点 <b>服务区</b></span>
@@ -679,9 +679,9 @@
     </div>
     <section class="sec book">
       <div class="links">
-        <a href="https://uri.amap.com/route?from=120.1551,30.2741,%E6%9D%AD%E5%B7%9E&to=116.4074,39.9042,%E5%8C%97%E4%BA%AC&mode=car" target="_blank" rel="noreferrer">打开高德规划路线
+        <a id="amapRouteLink" href="https://uri.amap.com/route?from=120.1551,30.2741,%E6%9D%AD%E5%B7%9E&to=116.4074,39.9042,%E5%8C%97%E4%BA%AC&mode=car" target="_blank" rel="noreferrer">打开高德规划路线
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
-        <a href="detail-flight.html?dest=PEK&species=dog&weight=5&date=2026-07-20">查看飞机客舱备选
+        <a id="flightBackupLink" href="detail-flight.html?dest=PEK&species=dog&weight=5&date=2026-07-20">查看飞机客舱备选
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
       </div>
     </section>
@@ -694,6 +694,62 @@
     </div>
   </div>
   <script>
+    const params = new URLSearchParams(location.search);
+    const departDate = params.get('date') || '2026-07-20';
+    const destinations = {
+      PEK: { name: '北京', distance: 1246, toll: '¥624', eta: '12h48m', coord: '116.4074,39.9042' },
+      SHA: { name: '上海', distance: 176, toll: '¥86', eta: '2h35m', coord: '121.4737,31.2304' },
+      CAN: { name: '广州', distance: 1250, toll: '¥620', eta: '13h10m', coord: '113.2644,23.1291' },
+      SZX: { name: '深圳', distance: 1290, toll: '¥655', eta: '13h45m', coord: '114.0579,22.5431' },
+      CTU: { name: '成都', distance: 1858, toll: '¥910', eta: '20h20m', coord: '104.0668,30.5728' },
+      DLI: { name: '大理', distance: 2350, toll: '¥1160', eta: '25h30m', coord: '100.2676,25.6065' },
+    };
+    const destination = destinations[params.get('dest') || 'PEK'] || destinations.PEK;
+
+    function parseDate(value) {
+      const date = new Date(`${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? new Date('2026-07-20T00:00:00') : date;
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function formatDate(date, withWeek = false) {
+      const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()];
+      const text = `${date.getMonth() + 1}月${date.getDate()}日`;
+      return withWeek ? `${text} ${week}` : text;
+    }
+
+    function hydrateRouteAndDate() {
+      const date = parseDate(departDate);
+      document.querySelector('#driveRouteMeta').textContent = `杭州 → ${destination.name}`;
+      document.querySelector('#driveDateMeta').textContent = formatDate(date, true);
+      document.querySelector('#driveDistanceTitle').textContent = `${destination.distance}km`;
+      document.querySelector('#driveDistanceChip').textContent = `${destination.distance}km`;
+      document.querySelector('#driveArrCity').textContent = destination.name;
+      document.querySelector('.route-main .duration').textContent = destination.eta;
+      document.querySelector('.route-foot b').textContent = destination.toll;
+      document.querySelector('.chips span:first-child b').textContent = `${destination.distance}km`;
+      document.querySelector('#amapRouteLink').href = `https://uri.amap.com/route?from=120.1551,30.2741,%E6%9D%AD%E5%B7%9E&to=${destination.coord},${encodeURIComponent(destination.name)}&mode=car`;
+      document.querySelector('#flightBackupLink').href = `detail-flight.html?${new URLSearchParams({
+        dest: params.get('dest') || 'PEK',
+        species: params.get('species') || 'dog',
+        weight: params.get('weight') || '5',
+        date: departDate,
+      }).toString()}`;
+      document.querySelectorAll('[data-date-offset]').forEach((node) => {
+        const current = addDays(date, Number(node.dataset.dateOffset || 0));
+        const extra = node.dataset.dateExtra ? ` · ${node.dataset.dateExtra}` : '';
+        node.textContent = `${formatDate(current, true)}${extra}`;
+      });
+      document.querySelectorAll('[data-date-extra="前"]').forEach((node) => {
+        node.textContent = `${formatDate(date)}前`;
+      });
+    }
+
     const storageKey = 'pawport:detail-drive:checks';
     const savedChecks = JSON.parse(localStorage.getItem(storageKey) || '{}');
     const items = document.querySelectorAll('.check-item[data-check-id]');
@@ -716,6 +772,7 @@
         setChecked(item, !item.classList.contains('done'));
       });
     });
+    hydrateRouteAndDate();
   </script>
 </body>
 </html>

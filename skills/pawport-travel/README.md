@@ -12,6 +12,7 @@ Use this package when an agent needs to explain pet-travel feasibility for a Han
 
 | File | Purpose |
 |---|---|
+| `SKILL.md` | Standard skill entry file for agents that support skill packages |
 | `INSTRUCTIONS.md` | Main agent instructions |
 | `references/api.md` | Human-readable endpoint and field guide |
 | `references/openapi.yaml` | Machine-readable API contract |

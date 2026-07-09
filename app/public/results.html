@@ -23,7 +23,12 @@
       </section>
 
       <section class="summary">
-        <div>
+        <div class="summary-main">
+          <button class="result-back" type="button" aria-label="返回首页" onclick="history.length > 1 ? history.back() : location.href='/'">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 6 L9 12 L15 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
           <span class="route" id="resultTitle">杭州 → 北京</span>
         </div>
         <p id="resultMeta">读取中</p>

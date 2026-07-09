@@ -101,39 +101,39 @@
         <button type="button" data-state-btn="new">new</button>
         <button type="button" data-state-btn="returning">returning</button>
       </div>
+
+      <div class="sheet" id="citySheet" hidden>
+        <div class="sheet-card">
+          <div class="sheet-head">
+            <h2>选择目的地</h2>
+            <button type="button" data-close>关闭</button>
+          </div>
+          <div class="sheet-list">
+            <button type="button" data-city="PEK" data-label="北京"><b>北京</b><span>飞机 / 高铁 / 自驾都可比较</span></button>
+            <button type="button" data-city="SHA" data-label="上海"><b>上海</b><span>短途，重点比较高铁和自驾</span></button>
+            <button type="button" data-city="CAN" data-label="广州"><b>广州</b><span>高铁托运班次少，飞机优先</span></button>
+            <button type="button" data-city="SZX" data-label="深圳"><b>深圳</b><span>高铁暂无宠车次，飞机/自驾</span></button>
+            <button type="button" data-city="CTU" data-label="成都"><b>成都</b><span>高铁端到端不可托运</span></button>
+            <button type="button" data-city="DLI" data-label="大理"><b>大理</b><span>火车不可行，飞机/自驾</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet" id="dateSheet" hidden>
+        <div class="sheet-card">
+          <div class="sheet-head">
+            <h2>选择出发日</h2>
+            <button type="button" data-close>关闭</button>
+          </div>
+          <div class="sheet-list">
+            <button type="button" data-date="2026-07-20" data-label="7月20日" data-weekday="周一"><b>7月20日</b><span>周一</span></button>
+            <button type="button" data-date="2026-07-21" data-label="7月21日" data-weekday="周二"><b>7月21日</b><span>周二</span></button>
+            <button type="button" data-date="2026-07-25" data-label="7月25日" data-weekday="周六"><b>7月25日</b><span>周六</span></button>
+          </div>
+        </div>
+      </div>
       </div>
     </section>
-
-    <dialog class="sheet" id="citySheet">
-      <div class="sheet-card">
-        <div class="sheet-head">
-          <h2>选择目的地</h2>
-          <button type="button" data-close>关闭</button>
-        </div>
-        <div class="sheet-list">
-          <button type="button" data-city="PEK" data-label="北京"><b>北京</b><span>飞机 / 高铁 / 自驾都可比较</span></button>
-          <button type="button" data-city="SHA" data-label="上海"><b>上海</b><span>短途，重点比较高铁和自驾</span></button>
-          <button type="button" data-city="CAN" data-label="广州"><b>广州</b><span>高铁托运班次少，飞机优先</span></button>
-          <button type="button" data-city="SZX" data-label="深圳"><b>深圳</b><span>高铁暂无宠车次，飞机/自驾</span></button>
-          <button type="button" data-city="CTU" data-label="成都"><b>成都</b><span>高铁端到端不可托运</span></button>
-          <button type="button" data-city="DLI" data-label="大理"><b>大理</b><span>火车不可行，飞机/自驾</span></button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog class="sheet" id="dateSheet">
-      <div class="sheet-card">
-        <div class="sheet-head">
-          <h2>选择出发日</h2>
-          <button type="button" data-close>关闭</button>
-        </div>
-        <div class="sheet-list">
-          <button type="button" data-date="2026-07-20" data-label="7月20日" data-weekday="周一"><b>7月20日</b><span>周一</span></button>
-          <button type="button" data-date="2026-07-21" data-label="7月21日" data-weekday="周二"><b>7月21日</b><span>周二</span></button>
-          <button type="button" data-date="2026-07-25" data-label="7月25日" data-weekday="周六"><b>7月25日</b><span>周六</span></button>
-        </div>
-      </div>
-    </dialog>
   </main>
   <script src="/home.js"></script>
 </body>
