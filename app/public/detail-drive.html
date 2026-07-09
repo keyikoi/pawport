@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pawport · 自驾详情</title>
 <!--
-  v3 改动（基于设计反馈）：
+  v3 改动（基于设计师 keyi 对 v2 的精修反馈）：
   1. 全局去 serif + italic。除 brand word "Pawport" 外，任何 UI 文本一律 sans，无 italic。
      - nav bar 标题"飞机货舱"：sans
      - hero verdict 一句话裁判：sans，字号 +1 + font-weight 加重保留情绪强度
@@ -167,25 +167,23 @@
     font-family:var(--sans);font-size:22px;line-height:1.38;
     color:var(--ink);letter-spacing:-.005em;font-weight:600;
   }
-  .verdict b{font-weight:700;color:var(--t1);
-    border-bottom:1.5px solid color-mix(in oklab, var(--ok) 50%, transparent);
-    padding-bottom:1px;
-  }
+  .verdict b{font-weight:700;color:var(--t1)}
   .meta-pills{
     margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;
     font-family:var(--mono);font-size:9.5px;color:var(--t3);letter-spacing:.06em;
   }
   .meta-pills span{
     padding:3px 7px;border:1px solid var(--line);border-radius:3px;
-    background:#F7F5EE;
+    background:transparent;
   }
   .meta-pills span b{color:var(--t1);font-weight:500}
   .meta-pills span.accent b{color:var(--ink)}
 
   /* section heads — 一直就是 mono，不动 */
   .sec-head{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding:18px 20px 8px;
+    min-height:48px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;
     font-family:var(--mono);font-size:11px;letter-spacing:.18em;
     color:var(--ink-soft);text-transform:uppercase;
     border-bottom:1px solid var(--hairline);
@@ -234,14 +232,24 @@
   /* B · checklist */
   .checklist{display:flex;flex-direction:column;gap:0;margin-top:4px}
   .check-item{
-    display:grid;grid-template-columns:auto 1fr auto;gap:12px;
+    display:grid;grid-template-columns:auto 1fr;gap:12px;
     padding:11px 0;align-items:start;
     border-bottom:1px dashed var(--hairline);
   }
+  .check-item:hover .check-body{color:var(--ink)}
   .check-item:last-child{border-bottom:none}
+  .check-item.done .check-body{
+    color:var(--t4);
+    text-decoration:line-through;
+    text-decoration-thickness:1px;
+    text-decoration-color:color-mix(in oklab, var(--ink) 30%, transparent);
+  }
+  .check-item.done .check-body .when{color:var(--t4)}
+  .check-item.done .check-meta{color:var(--t4)}
   /* v3: checkbox 改回手绘空心方框（未勾用 ink，已勾用 OK 色） */
   .check-box{
-    width:18px;height:18px;display:block;margin-top:0;color:var(--ink);
+    width:30px;height:30px;display:flex;align-items:flex-start;justify-content:center;
+    margin:-5px 0 0 -6px;padding-top:5px;color:var(--ink);cursor:pointer;
   }
   .check-box svg{
     display:block;width:18px;height:18px;
@@ -250,15 +258,60 @@
   }
   .check-box.done{color:var(--ok)}
   .check-body{
+    position:relative;
     font-family:var(--sans);font-size:13px;color:var(--t1);line-height:1.5;
   }
   .check-body .when{
     display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
     color:var(--cond);text-transform:uppercase;margin-bottom:2px;font-weight:600;
+    padding-right:34px;
   }
   .check-meta{
+    position:absolute;top:0;right:0;
     font-family:var(--mono);font-size:9.5px;color:var(--t4);letter-spacing:.06em;
-    text-align:right;white-space:nowrap;padding-top:3px;
+    text-align:right;white-space:nowrap;
+  }
+  .check-title{display:block}
+  .check-title .title-text{display:block}
+
+  .route-card{
+    border:1px solid var(--line-2);
+    border-radius:8px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .route-main{
+    display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;align-items:center;
+    padding:14px 12px 8px;
+  }
+  .time-block .time{
+    font-family:var(--mono);font-size:20px;letter-spacing:.01em;color:var(--t1);
+  }
+  .time-block .place{
+    margin-top:3px;font-size:11px;line-height:1.35;color:var(--t3);
+  }
+  .time-block.arr{text-align:right}
+  .duration{
+    min-width:66px;text-align:center;position:relative;padding-bottom:10px;
+    font-family:var(--mono);font-size:10px;color:var(--t4);letter-spacing:.08em;
+  }
+  .duration::before{
+    content:"";position:absolute;left:4px;right:4px;bottom:2px;height:1px;background:var(--line-2);
+  }
+  .duration::after{
+    content:"";position:absolute;right:4px;bottom:-2px;width:7px;height:7px;
+    border-top:1px solid var(--line-2);border-right:1px solid var(--line-2);
+    transform:rotate(45deg);
+  }
+  .route-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 12px 12px;
+    font-family:var(--mono);font-size:11px;color:var(--t3);
+  }
+  .route-foot b{font-size:15px;color:#B24A35;font-weight:700}
+  .guide-detail{
+    margin-top:5px;
+    font-size:12px;line-height:1.62;color:var(--t3);
   }
 
   /* v3: done-line 去 italic */
@@ -421,7 +474,7 @@
 
     <!-- 1 · nav bar -->
     <div class="navbar">
-      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='/results.html?dest=PEK&species=dog&weight=5'">
+      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='results.html?dest=PEK&species=dog&weight=5&date=2026-07-20'">
         <svg class="ic"><use href="#i-arr-left"/></svg>
         返回
       </button>
@@ -440,94 +493,108 @@
     <section class="status-hero">
       <span class="pill-lg">
         <svg class="ic"><use href="#i-check"/></svg>
-        OK · 全程陪同
+        OK
       </span>
       <div class="verdict">
-        这条路<b>&nbsp;可自驾&nbsp;</b>，毛孩子全程在身边。
+        这条路<b>&nbsp;可以自驾&nbsp;</b>，毛孩子全程在身边。
       </div>
       <div class="meta-pills">
-        <span>行程 <b>杭州 → 北京 · 1246km</b></span>
-        <span class="accent">出发 <b>6/17 (T-5)</b></span>
-        <span>狗 <b>比熊 5kg</b></span>
-        <span>路线 <b>约 13h</b></span>
+        <span>行程 <b>杭州 → 北京</b></span>
+        <span class="accent">出发 <b>7月20日 周一</b></span>
       </div>
     </section>
 
-    <!-- 3 · A · 为什么 -->
+    <!-- 3 · route -->
     <div class="sec-head">
-      <span><span class="tag">A</span> · 为什么可以</span>
-      <span>WHY OK</span>
+      <span>推荐路线 <b style="margin-left:7px;font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none;color:var(--t1);font-weight:650">1246km</b></span>
+      <span>高德</span>
     </div>
     <section class="sec">
-      <div class="detail">
-        自驾没有承运方准入限制，宠物可以全程在身边。杭州到北京约 1246km，适合能接受长途驾驶、希望减少分离焦虑的用户。
+      <div class="route-card">
+        <div class="route-main">
+          <div class="time-block">
+            <div class="time">杭州</div>
+            <div class="place">出发</div>
+          </div>
+          <div class="duration">12h48m</div>
+          <div class="time-block arr">
+            <div class="time">北京</div>
+            <div class="place">到达</div>
+          </div>
+        </div>
+        <div class="route-foot">
+          <span>过路费约 <b>¥624</b></span>
+          <span>油/电费 <b>另计</b></span>
+        </div>
+      </div>
+      <div class="detail" style="margin-top:10px;color:var(--t3);font-size:12px">
+        自驾没有承运方准入限制，优势是全程陪同；代价是长途驾驶强度和路况不确定性。
       </div>
       <div class="chips">
-        <span>过路 <b>¥624</b></span>
+        <span>距离 <b>1246km</b></span>
         <span>陪同 <b>是</b></span>
-        <span>能耗 <b>另计</b></span>
+        <span>费用 <b>仅计过路费</b></span>
       </div>
-      <div class="todo">路线数据来自高德驾车规划；价格只记录过路费，油费/电费按车型另计。</div>
     </section>
 
-    <!-- 4 · B · 怎么变 -->
+    <!-- 4 · checklist -->
     <div class="sec-head">
-      <span><span class="tag">B</span> · 怎么走得稳</span>
-      <span>TO DO</span>
+      <span>出发前准备</span>
+      <span>TODO</span>
     </div>
     <section class="sec">
       <div class="checklist">
-        <div class="check-item">
+        <div class="check-item" data-check-id="drive-rest">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 前 · 必办</span>
-            规划休息点，每 90–120 分钟停车一次
+            <span class="when">出发前</span>
+            <div class="check-title"><span class="title-text">规划休息点和补给点</span><span class="check-meta">必办</span></div>
+            <div class="guide-detail">按 90-120 分钟一停来排服务区；高温天优先选择室内/阴影休息点。</div>
           </div>
-          <div class="check-meta">~15min<br>免费</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="drive-safety">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 前 · 必办</span>
-            准备宠物安全带或固定箱，避免急刹受伤
+            <span class="when">出发前</span>
+            <div class="check-title"><span class="title-text">准备宠物安全带或固定箱</span><span class="check-meta">必办</span></div>
+            <div class="guide-detail">不要让宠物坐副驾怀里；急刹时固定方式比舒适垫更重要。</div>
           </div>
-          <div class="check-meta">~10min<br>¥80+</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="drive-supply">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 前 · 必办</span>
-            准备饮水、降温垫、清洁用品和备用牵引
+            <span class="when">出发前</span>
+            <div class="check-title"><span class="title-text">准备饮水、尿垫、清洁用品和备用牵引</span><span class="check-meta">必办</span></div>
+            <div class="guide-detail">长途车内空间小，优先准备可快速取用的一包物品。</div>
           </div>
-          <div class="check-meta">~10min<br>¥100+</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="drive-split">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 – 6/16</span>
-            如单日驾驶超过 8h，建议拆成两天
+            <span class="when">可选</span>
+            <div class="check-title"><span class="title-text">单日驾驶超过 8 小时则拆成两天</span><span class="check-meta">建议</span></div>
+            <div class="guide-detail">这条路接近 13 小时，疲劳驾驶比路线本身更容易出问题。</div>
           </div>
-          <div class="check-meta">—<br>住宿</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="drive-start">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 当天</span>
-            出发当天固定好宠物位置，不让宠物坐副驾怀里
+            <span class="when">出发当天</span>
+            <div class="check-title"><span class="title-text">出发前固定宠物位置</span><span class="check-meta">当天</span></div>
+            <div class="guide-detail">先固定，再导航；不要边开车边调整宠物位置。</div>
           </div>
-          <div class="check-meta">~5min<br>安全</div>
         </div>
       </div>
       <div class="done-line">
         <svg class="ic"><use href="#i-check"/></svg>
-        全部完成后，本趟可视为 OK
+        勾选后会保存在本页，下次打开仍可继续
       </div>
     </section>
 
-    <!-- 5 · C · 失败概率 -->
+    <!-- 5 · risks -->
     <div class="sec-head">
-      <span><span class="tag">C</span> · 你需要知道的风险</span>
-      <span>FAIL RISK</span>
+      <span>风险提示</span>
+      <span>RISK</span>
     </div>
     <section class="sec">
       <div class="detail">
@@ -538,52 +605,49 @@
         <span>过路 <b>¥624</b></span>
         <span>能耗 <b>另计</b></span>
       </div>
-      <div class="todo warn">超过一天的长途，建议同步看飞机客舱方案</div>
+      <div class="todo warn">如果只有一名司机，建议同步看飞机客舱方案</div>
     </section>
 
-    <!-- 6 · D · 时间轴 + 提醒 — 视觉重心 -->
+    <!-- 6 · timeline -->
     <div class="sec-head">
-      <span><span class="tag">D</span> · 你的时间轴</span>
+      <span>你的时间轴</span>
       <span>TIMELINE</span>
     </div>
     <section class="sec">
       <div class="timeline">
 
         <div class="node key">
-          <div class="node-when">T-5 · 6/15 周日</div>
+          <div class="node-when">7月20日前</div>
           <div class="node-title">
-            路线 + 休息点 + 宠物固定方式确认
+            路线、休息点和驾驶人确认
             <span class="node-flag">先排路程</span>
           </div>
           <div class="node-chips">
-            <span>办理点 <b>高德 / 地图</b></span>
-            <span>准备 <b>3 项</b></span>
-            <span>耗时 <b>~30min</b></span>
+            <span>入口 <b>高德地图</b></span>
+            <span>休息 <b>90-120min / 次</b></span>
           </div>
         </div>
 
         <div class="node">
-          <div class="node-when">T-2 · 6/15 周日</div>
-          <div class="node-title">确认车内固定和补给</div>
+          <div class="node-when">出发前</div>
+          <div class="node-title">准备固定方式和随车用品</div>
           <div class="node-chips">
-            <span>办理点 <b>家中</b></span>
-            <span>材料 <b>安全带/固定箱</b></span>
-            <span>耗时 <b>~20min</b></span>
+            <span>材料 <b>安全带 / 固定箱</b></span>
+            <span>用品 <b>水 / 尿垫 / 牵引</b></span>
           </div>
         </div>
 
         <div class="node">
-          <div class="node-when">T-1 · 6/16 周一</div>
-          <div class="node-title">提前装车检查</div>
+          <div class="node-when">出发前一晚</div>
+          <div class="node-title">检查车辆、导航和宠物用品</div>
           <div class="node-chips">
-            <span>办理点 <b>车内</b></span>
-            <span>材料 <b>水/垫/清洁</b></span>
-            <span>耗时 <b>~15min</b></span>
+            <span>材料 <b>随车包</b></span>
+            <span>路线 <b>服务区</b></span>
           </div>
         </div>
 
         <div class="node dep">
-          <div class="node-when">T-0 · 7/20 周一 · 出发</div>
+          <div class="node-when">7月20日 周一 · 出发</div>
           <div class="node-title"><b>每 90–120 分钟</b>停车休息一次</div>
           <div class="node-chips">
             <span>办理点 <b>服务区</b></span>
@@ -608,26 +672,50 @@
       </div>
     </section>
 
-    <!-- 7 · E · 准备好了 → 去订票 (降级) -->
+    <!-- 7 · continue -->
     <div class="sec-head soft">
-      <span><span class="tag">E</span> · 准备好了，去规划</span>
-      <span>ROUTE</span>
+      <span>继续操作</span>
+      <span>NEXT</span>
     </div>
     <section class="sec book">
       <div class="links">
-        <a href="#">打开高德规划路线
+        <a href="https://uri.amap.com/route?from=120.1551,30.2741,%E6%9D%AD%E5%B7%9E&to=116.4074,39.9042,%E5%8C%97%E4%BA%AC&mode=car" target="_blank" rel="noreferrer">打开高德规划路线
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
-        <a href="#">查看飞机客舱备选
+        <a href="detail-flight.html?dest=PEK&species=dog&weight=5&date=2026-07-20">查看飞机客舱备选
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
       </div>
     </section>
 
     <div class="foot">
-      <span>SRC: 高德 · Pawport</span>
-      <span>UPDATED 05/11 09:41</span>
+      <span>数据来源：高德 · Pawport</span>
+      <span>UPDATED 07/08</span>
     </div>
 
     </div>
   </div>
+  <script>
+    const storageKey = 'pawport:detail-drive:checks';
+    const savedChecks = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    const items = document.querySelectorAll('.check-item[data-check-id]');
+
+    function setChecked(item, checked) {
+      const icon = item.querySelector('.check-box use');
+      item.classList.toggle('done', checked);
+      item.querySelector('.check-box').classList.toggle('done', checked);
+      icon.setAttribute('href', checked ? '#i-box-check' : '#i-box');
+      savedChecks[item.dataset.checkId] = checked;
+      localStorage.setItem(storageKey, JSON.stringify(savedChecks));
+    }
+
+    items.forEach((item) => {
+      setChecked(item, Boolean(savedChecks[item.dataset.checkId]));
+      const box = item.querySelector('.check-box');
+      box.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setChecked(item, !item.classList.contains('done'));
+      });
+    });
+  </script>
 </body>
 </html>

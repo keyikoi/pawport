@@ -27,13 +27,13 @@ If FlyAI is unavailable, Pawport can still return a route-level demo answer, but
 
 ## Endpoint
 
-Temporary demo service:
+Current demo service:
 
 ```text
-POST https://<pawport-service-domain>/pawport-recommend.json
+POST https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json
 ```
 
-For a stable production integration, replace this with the Pawport server URL provided by the owner. The endpoint is intentionally not hardcoded in this package, because temporary demo domains may change.
+If the Pawport owner redeploys the service, replace this URL with the latest service URL.
 
 ## Input
 

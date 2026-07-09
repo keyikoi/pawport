@@ -8,7 +8,7 @@
 ## 怎么跑
 
 ```bash
-cd app
+cd /Users/keyi/work/pawport/app
 npm install
 npm run dev
 ```
@@ -21,7 +21,11 @@ http://127.0.0.1:4321
 
 ## 怎么部署
 
-托管平台选择 Node.js 服务即可。项目目录选 `app/`。
+托管平台选择 Node.js 服务即可。项目目录选：
+
+```text
+/Users/keyi/work/pawport/app
+```
 
 启动命令：
 
@@ -35,10 +39,11 @@ npm start
 |---|---|---|
 | `AIRTABLE_TOKEN` | 建议 | 读取 Airtable 航司政策和宠物费 |
 | `AIRTABLE_BASE_ID` | 建议 | Airtable base id |
+| `PAWPORT_DATA_SOURCE` | 否 | 设为 `snapshot` 时强制使用本地快照，适合演示保底 |
 | `PORT` | 平台通常自动提供 | 服务监听端口 |
 | `HOST` | 否 | 默认 `0.0.0.0`，适合公网托管 |
 
-如果没有配置 Airtable token，服务会使用 `app/data/airline-policies.snapshot.json` 作为兜底数据。Hackathon 演示建议配置真实 Airtable，这样可以证明数据后台可维护。
+如果没有配置 Airtable token/base id，或 `PAWPORT_DATA_SOURCE=snapshot`，服务会使用 `app/data/airline-policies.snapshot.json` 作为兜底数据。Hackathon 演示建议默认配置真实 Airtable；如果现场网络不稳，可以切回快照。
 
 ## Skill API
 
@@ -51,7 +56,13 @@ GET /health
 H5 当前使用：
 
 ```text
-GET /recommend.json?dest=PEK&species=dog&weight=5
+GET /api/recommend?dest=PEK&species=dog&weight=5
+```
+
+当前 FAI 演示地址：
+
+```text
+https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/
 ```
 
 Skill 推荐接口：
@@ -60,7 +71,7 @@ Skill 推荐接口：
 POST /api/pawport/recommend
 ```
 
-如果托管平台占用 `/api` 路径，建议使用等价路径：
+FAI 沙箱公网域名会占用 `/api` 路径，发布到 FAI 后建议使用等价路径：
 
 ```text
 POST /pawport-recommend.json
@@ -69,7 +80,7 @@ POST /pawport-recommend.json
 示例请求：
 
 ```bash
-curl -X POST https://你的域名/pawport-recommend.json \
+curl -X POST https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json \
   -H 'content-type: application/json' \
   -d '{
     "origin": "HGH",
@@ -99,9 +110,9 @@ curl -X POST https://你的域名/pawport-recommend.json \
 - 客舱宠物费：Airtable `cabin_price_base / cabin_price_detail`
 - 火车宠物托运：`prototypes/fixtures/rail-drive-6od.ts`
 - 自驾过路费：`prototypes/fixtures/rail-drive-6od.ts`
+- 航班候选：优先读取 FlyAI；托管环境不可用时使用演示候选兜底
 
 ## 还没接
 
-- flyai 实时机票 / 火车人票价格：当前先用 fixture
-- 真实跳转链接：当前只输出下一步动作文字
+- 火车实时人票价格：当前先用 fixture
 - 宠物档案保存：当前只保存在页面表单里

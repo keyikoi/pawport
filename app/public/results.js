@@ -10,6 +10,7 @@ const recReasonEl = document.querySelector('#recReason');
 
 let currentModes = [];
 let activeMode = null;
+let currentParams = new URLSearchParams(location.search);
 
 const statusLabel = { ok: 'OK', cond: 'COND', no: 'NO' };
 const speciesLabel = { dog: '狗', cat: '猫' };
@@ -63,7 +64,7 @@ function renderModes(modes) {
 
   document.querySelectorAll('.row').forEach((row) => {
     row.addEventListener('click', () => {
-      location.href = `/detail-${row.dataset.mode}.html`;
+      location.href = `/detail-${row.dataset.mode}.html?${currentParams.toString()}`;
     });
   });
 }
@@ -148,6 +149,7 @@ async function loadRecommendation() {
   if (!params.has('species')) params.set('species', 'dog');
   if (!params.has('weight')) params.set('weight', '5');
   if (!params.has('date')) params.set('date', '2026-07-20');
+  currentParams = params;
 
   try {
     const res = await fetch(`/recommend.json?${params.toString()}`);

@@ -35,13 +35,13 @@ Use this package when an agent needs to explain pet-travel feasibility for a Han
 
 This package does not contain Airtable credentials and does not let agents read Airtable directly. Agents call the Pawport server; the server reads the maintained data and returns a processed result.
 
-Copy `config.example.json` and replace `endpoint` with the current Pawport service URL provided by the owner.
+`config.example.json` already points to the current hosted demo service. If Pawport is redeployed, replace `endpoint` with the latest service URL provided by the owner.
 
 ## Quick Test
 
 ```bash
 python3 scripts/call_pawport.py \
-  --url "https://<pawport-service-domain>/pawport-recommend.json" \
+  --url "https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json" \
   --destination PEK \
   --species dog \
   --breed 比熊 \

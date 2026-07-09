@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pawport · P4 · 飞机客舱详情</title>
 <!--
-  v3 改动（基于设计反馈）：
+  v3 改动（基于设计师 keyi 对 v2 的精修反馈）：
   1. 全局去 serif + italic。除 brand word "Pawport" 外，任何 UI 文本一律 sans，无 italic。
      - nav bar 标题"飞机货舱"：sans
      - hero verdict 一句话裁判：sans，字号 +1 + font-weight 加重保留情绪强度
@@ -167,30 +167,38 @@
     font-family:var(--sans);font-size:22px;line-height:1.38;
     color:var(--ink);letter-spacing:-.005em;font-weight:600;
   }
-  .verdict b{font-weight:700;color:var(--t1);
-    border-bottom:1.5px solid color-mix(in oklab, var(--ok) 50%, transparent);
-    padding-bottom:1px;
-  }
+  .verdict b{font-weight:700;color:var(--t1)}
   .meta-pills{
     margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;
     font-family:var(--mono);font-size:9.5px;color:var(--t3);letter-spacing:.06em;
   }
   .meta-pills span{
     padding:3px 7px;border:1px solid var(--line);border-radius:3px;
-    background:#F7F5EE;
+    background:transparent;
   }
   .meta-pills span b{color:var(--t1);font-weight:500}
   .meta-pills span.accent b{color:var(--ink)}
 
   /* section heads — 一直就是 mono，不动 */
   .sec-head{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding:18px 20px 8px;
+    position:relative;
+    min-height:48px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;
     font-family:var(--mono);font-size:11px;letter-spacing:.18em;
     color:var(--ink-soft);text-transform:uppercase;
     border-bottom:1px solid var(--hairline);
   }
   .sec-head .tag{color:var(--ink);font-weight:600}
+  .flight-title .carrier{
+    margin-left:7px;
+    font-family:var(--sans);
+    font-size:12px;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--t1);
+    font-weight:650;
+  }
   .sec-head .ic{width:12px;height:12px;vertical-align:-2px;margin-left:4px}
   .sec-head.soft{color:var(--t4)}
   .sec-head.soft .tag{color:var(--t3)}
@@ -205,6 +213,7 @@
     font-family:var(--sans);font-size:13px;
     color:var(--t2);line-height:1.6;
   }
+  .detail.subtle{font-size:12px;color:var(--t3);line-height:1.55}
   .detail b{color:var(--t1);font-weight:600}
 
   .chips{
@@ -216,6 +225,7 @@
     background-color:#F7F5EE;
   }
   .chips span b{color:var(--t1);font-weight:500}
+  .chips span.important b{color:#B24A35;font-weight:700}
   .chips.warn span{background:color-mix(in oklab, var(--cond) 10%, var(--paper));
     border-color:color-mix(in oklab, var(--cond) 25%, var(--line))}
   .chips.warn span b{color:var(--cond)}
@@ -230,18 +240,39 @@
   .todo.accent{color:var(--ink)}
   .todo.warn{color:var(--cond)}
   .todo.warn::before{color:var(--cond)}
+  .todo.muted{color:var(--t3)}
+  .todo.muted::before{color:var(--t4)}
+  .todo.link-row{
+    display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;
+    color:var(--t1);font-size:11.5px;text-decoration:none;
+  }
+  .todo.link-row::before{content:""}
+  .todo.link-row .ic{width:12px;height:12px;color:var(--t3);flex:0 0 auto}
 
   /* B · checklist */
   .checklist{display:flex;flex-direction:column;gap:0;margin-top:4px}
   .check-item{
-    display:grid;grid-template-columns:auto 1fr auto;gap:12px;
+    position:relative;
+    display:grid;grid-template-columns:auto 1fr;gap:12px;
     padding:11px 0;align-items:start;
     border-bottom:1px dashed var(--hairline);
   }
+  .check-item:hover .check-body{color:var(--ink)}
   .check-item:last-child{border-bottom:none}
+  .check-item.optional .check-body .when{color:var(--ink-soft)}
+  .check-item.done .check-body{
+    color:var(--t4);
+    text-decoration:line-through;
+    text-decoration-thickness:1px;
+    text-decoration-color:color-mix(in oklab, var(--ink) 30%, transparent);
+  }
+  .check-item.done .check-body .when{color:var(--t4)}
+  .check-item.done .check-meta{color:var(--t4)}
   /* v3: checkbox 改回手绘空心方框（未勾用 ink，已勾用 OK 色） */
   .check-box{
-    width:18px;height:18px;display:block;margin-top:0;color:var(--ink);
+    width:30px;height:30px;display:flex;align-items:flex-start;justify-content:center;
+    margin:-5px 0 0 -6px;padding-top:5px;color:var(--ink);
+    cursor:pointer;
   }
   .check-box svg{
     display:block;width:18px;height:18px;
@@ -250,16 +281,23 @@
   }
   .check-box.done{color:var(--ok)}
   .check-body{
+    position:relative;
     font-family:var(--sans);font-size:13px;color:var(--t1);line-height:1.5;
   }
   .check-body .when{
     display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
     color:var(--cond);text-transform:uppercase;margin-bottom:2px;font-weight:600;
+    padding-right:34px;
   }
   .check-meta{
+    position:absolute;top:0;right:0;
     font-family:var(--mono);font-size:9.5px;color:var(--t4);letter-spacing:.06em;
-    text-align:right;white-space:nowrap;padding-top:3px;
+    text-align:right;white-space:nowrap;
   }
+  .check-title{
+    display:block;
+  }
+  .check-title .title-text{display:block;padding-right:0}
 
   /* v3: done-line 去 italic */
   .done-line{
@@ -268,13 +306,156 @@
   }
   .done-line .ic{color:var(--ok);width:14px;height:14px}
 
+  .primary-step{
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .step-title{
+    font-family:var(--sans);font-size:15px;line-height:1.45;
+    color:var(--t1);font-weight:600;
+  }
+  .step-copy{
+    font-family:var(--sans);font-size:13px;line-height:1.65;color:var(--t2);
+  }
+  .step-actions{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+  .step-actions a{
+    font-family:var(--sans);font-size:13px;color:var(--ink);text-decoration:none;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 11px;border:1px solid var(--line);border-radius:6px;
+    background:#FBFAF4;
+  }
+  .step-actions a.secondary{
+    color:var(--t2);background:var(--paper);
+  }
+  .step-actions .arr{color:var(--t4);display:inline-flex}
+  .step-actions .arr svg{width:13px;height:13px}
+
+  .flight-card{
+    border:1px solid var(--line-2);
+    border-radius:8px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .flight-card-top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 12px 9px;
+    border-bottom:1px solid var(--line);
+  }
+  .flight-id{
+    display:flex;align-items:baseline;gap:8px;min-width:0;
+    font-family:var(--sans);color:var(--t1);
+  }
+  .flight-id b{font-size:16px;font-weight:650}
+  .flight-id span{font-size:12px;color:var(--t3)}
+  .change-flight{
+    border:0;background:transparent;color:var(--ink);
+    font-family:var(--sans);font-size:12px;padding:0;
+    display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;
+  }
+  .change-flight .ic{width:13px;height:13px}
+  .flight-times{
+    display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;align-items:center;
+    padding:14px 12px 8px;
+  }
+  .time-block .time{
+    font-family:var(--mono);font-size:20px;letter-spacing:.01em;color:var(--t1);
+  }
+  .time-block .place{
+    margin-top:3px;font-size:11px;line-height:1.35;color:var(--t3);
+  }
+  .time-block.arr{text-align:right}
+  .duration{
+    min-width:66px;text-align:center;position:relative;padding-bottom:10px;
+    font-family:var(--mono);font-size:10px;color:var(--t4);letter-spacing:.08em;
+  }
+  .duration::before{
+    content:"";position:absolute;left:4px;right:4px;bottom:2px;height:1px;background:var(--line-2);
+  }
+  .duration::after{
+    content:"";position:absolute;right:4px;bottom:-2px;width:7px;height:7px;
+    border-top:1px solid var(--line-2);border-right:1px solid var(--line-2);
+    transform:rotate(45deg);
+  }
+  .flight-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 12px 12px;
+  }
+  .flight-price{
+    font-family:var(--mono);font-size:11px;color:var(--t3);
+  }
+  .flight-price b{font-size:15px;color:#B24A35;font-weight:700}
+  .flight-book{
+    font-family:var(--sans);font-size:12px;color:#fff;text-decoration:none;
+    background:var(--ink);border-radius:6px;padding:8px 10px;white-space:nowrap;
+  }
+  .policy-note{
+    margin-top:9px;
+    font-size:11px;line-height:1.55;color:var(--t4);
+  }
+  .policy-note a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .guide-list{
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .guide-detail{
+    margin-top:5px;
+    font-size:12px;line-height:1.62;color:var(--t3);
+  }
+  .guide-detail b{color:var(--t2);font-weight:500}
+  .guide-detail a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .node-detail{
+    margin-top:5px;
+    font-size:12px;line-height:1.55;color:var(--t3);
+  }
+  .mini-list{
+    margin:5px 0 0;padding:0;list-style:none;
+    display:flex;flex-direction:column;gap:3px;
+    font-size:12px;line-height:1.5;color:var(--t3);
+  }
+  .mini-list li::before{content:"- ";color:var(--t4)}
+  .sheet[hidden]{display:none}
+  .sheet{
+    position:absolute;inset:0;z-index:40;
+    display:flex;align-items:flex-end;background:rgba(15,17,21,.18);
+  }
+  .sheet-panel{
+    width:100%;max-height:70%;
+    border-radius:14px 14px 0 0;
+    background:var(--paper);
+    border-top:1px solid var(--line-2);
+    box-shadow:0 -18px 50px rgba(15,17,21,.18);
+    padding:14px 16px 20px;
+    overflow:auto;
+  }
+  .sheet-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .sheet-title{font-size:15px;font-weight:650;color:var(--t1)}
+  .sheet-close{
+    border:0;background:transparent;color:var(--t3);
+    font-size:22px;line-height:1;cursor:pointer;padding:0;
+  }
+  .flight-option{
+    width:100%;border:1px solid var(--line);background:#fff;
+    border-radius:8px;padding:11px 10px;margin-top:8px;
+    text-align:left;cursor:pointer;
+  }
+  .flight-option.active{border-color:color-mix(in oklab,var(--ink) 42%,var(--line));background:#FBFAF4}
+  .flight-option-main{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-family:var(--sans);font-size:13px;color:var(--t1);
+  }
+  .flight-option-main b{font-size:14px}
+  .flight-option-sub{
+    margin-top:5px;font-family:var(--mono);font-size:10px;color:var(--t3);
+  }
+
   /* D · timeline */
   .timeline{
     margin-top:6px;position:relative;
-    padding-left:20px;
+    padding-left:28px;
   }
   .timeline::before{
-    content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;
+    content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;
     background:var(--line-2);
   }
   .node{
@@ -282,7 +463,7 @@
   }
   .node:last-child{padding-bottom:4px}
   .node::before{
-    content:"";position:absolute;left:-20px;top:5px;
+    content:"";position:absolute;left:-27px;top:5px;
     width:12px;height:12px;border-radius:50%;
     background:var(--paper);border:1.5px solid var(--ink-soft);
   }
@@ -413,6 +594,11 @@
         <path d="M7 17 L 17.3 6.8"/>
         <path d="M9.5 6.7 L 17.4 6.6 L 17.3 14.6"/>
       </symbol>
+      <!-- 右向折角箭头 / 换一班 -->
+      <symbol id="i-arr-corner-right" viewBox="0 0 24 24">
+        <path d="M5.5 12 H18"/>
+        <path d="M13.5 7.5 L18.2 12 L13.5 16.5"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -421,7 +607,7 @@
 
     <!-- 1 · nav bar -->
     <div class="navbar">
-      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='/results.html?dest=PEK&species=dog&weight=5'">
+      <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href='results.html?dest=PEK&species=dog&weight=5'">
         <svg class="ic"><use href="#i-arr-left"/></svg>
         返回
       </button>
@@ -440,156 +626,205 @@
     <section class="status-hero">
       <span class="pill-lg">
         <svg class="ic"><use href="#i-check"/></svg>
-        OK · 客舱可带
+        OK
       </span>
       <div class="verdict">
-        政策支持<b>&nbsp;客舱携带&nbsp;</b>，毛孩子全程在身边。
+        这趟可以选<b>&nbsp;客舱携带&nbsp;</b>，毛孩子全程在身边。
       </div>
       <div class="meta-pills">
-        <span>行程 <b>杭州 → 北京 · 1280km</b></span>
-        <span class="accent">出发 <b>6/17 (T-5)</b></span>
-        <span>狗 <b>比熊 5kg</b></span>
-        <span>航班 <b>首都 JD5907</b></span>
+        <span>行程 <b>杭州 → 北京</b></span>
+        <span class="accent">出发 <b id="flightDateMeta">7月20日 周一</b></span>
       </div>
     </section>
 
-    <!-- 3 · A · 为什么 -->
+    <!-- 3 · First step -->
     <div class="sec-head">
-      <span><span class="tag">A</span> · 为什么可以</span>
-      <span>WHY OK</span>
+      <span class="flight-title">推荐航班 <b class="carrier" id="flightCarrierTitle">海航 HU7578</b></span>
+      <button class="change-flight" type="button" id="changeFlightBtn">
+        换一班
+        <svg class="ic"><use href="#i-arr-corner-right"/></svg>
+      </button>
     </div>
     <section class="sec">
-      <div class="detail">
-        5kg 在客舱限重内（HU/CZ/MF/JD 均 ≤7kg）；杭州萧山在 4 家始发白名单内，<b>客舱直达可带</b>，毛孩子全程在你身边。
+      <div class="flight-card">
+        <div class="flight-times">
+          <div class="time-block">
+            <div class="time" id="flightDepTime">—</div>
+            <div class="place" id="flightDepPlace">杭州萧山</div>
+          </div>
+          <div class="duration" id="flightDuration">—</div>
+          <div class="time-block arr">
+            <div class="time" id="flightArrTime">—</div>
+            <div class="place" id="flightArrPlace">北京</div>
+          </div>
+        </div>
+        <div class="flight-foot">
+          <div class="flight-price">经济舱约 <b id="flightPrice">—</b></div>
+          <a class="flight-book" id="flightBookingLink" href="#" target="_blank" rel="noopener">预订人票</a>
+        </div>
+      </div>
+      <div class="policy-note">
+        当前政策范围内支持客舱携带，客舱宠物服务仍以航司实际确认为准。<a id="inlinePolicyLink" href="#" target="_blank" rel="noopener">查看政策原文</a>
       </div>
       <div class="chips">
-        <span>限重 <b>5/7kg ✓</b></span>
-        <span>始发 <b>杭州 ✓</b></span>
-        <span>宠物费 <b>¥1299 起</b></span>
+        <span class="important">宠物服务费 <b id="petServiceFee">—</b></span>
+        <span id="weightChip">含箱限重 <b>≤7kg</b></span>
+        <span>软箱 <b id="carrierSizeChip">35×28×24cm</b></span>
       </div>
-      <div class="todo">查看政策原文：<a href="https://jdair.net/micro/main/help/6836d2389b38d44c7ad3c0c0" target="_blank" style="color:var(--ink);text-decoration:underline">首都航</a> · <a href="https://www.hnair.com/adnews/cwkcgafu/" target="_blank" style="color:var(--ink);text-decoration:underline">海航</a> · <a href="https://www.csair.com/mcms/mcmsNewSite/zh/cn/build/index.html?page=pet_cabin&title=%E7%88%B1%E5%AE%A0%E8%BF%9B%E5%AE%A2%E8%88%B1" target="_blank" style="color:var(--ink);text-decoration:underline">南航</a> · <a href="https://www.xiamenair.com/brandnew_CN/raw-content-page/98427.html" target="_blank" style="color:var(--ink);text-decoration:underline">厦航</a></div>
     </section>
 
-    <!-- 4 · B · 怎么变 -->
+    <!-- 4 · Checklist -->
     <div class="sec-head">
-      <span><span class="tag">B</span> · 怎么把它变成可以</span>
-      <span>TURN OK</span>
+      <span>出发前准备</span>
+      <span>TODO</span>
     </div>
     <section class="sec">
-      <div class="checklist">
-        <div class="check-item">
+      <div class="checklist guide-list">
+        <div class="check-item" data-check-id="flight-pet-ticket">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 前 · 必办</span>
-            向航司确认客舱宠物服务办理方式
+            <span class="when">人票后</span>
+            <div class="check-title">
+              <span class="title-text">申请客舱宠物服务并支付宠物服务费</span>
+              <span class="check-meta">必办</span>
+            </div>
+            <div id="petTicketGuide" class="guide-detail">不占座可在海航 APP / 小程序客舱宠物入口申请；也可拨 95339。占座宠物需拨 95339 或到直属售票处办理。</div>
           </div>
-          <div class="check-meta">~2h<br>¥120</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="flight-vaccine">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 前 · 必办</span>
-            办宠物检疫证（杭州 13 个申报点，承运当日有效）
+            <span class="when">越早越好</span>
+            <div class="check-title">
+              <span class="title-text">准备并检查疫苗本</span>
+              <span class="check-meta">必办</span>
+            </div>
+            <div class="guide-detail">确认狂犬疫苗已满 21 天且仍在有效期内；办检疫证会用到疫苗接种证明。</div>
           </div>
-          <div class="check-meta">~2h<br>¥120</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="flight-quarantine">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 前 · 必办</span>
-            软箱符合 35×28×24cm 上限（前排座椅下
-            <svg class="ic ic-sm" style="color:var(--ink-soft)"><use href="#i-arr-up-right"/></svg>）
+            <span class="when" data-date-range="-3,-1">出发前 1-3 天</span>
+            <div class="check-title">
+              <span class="title-text">办《动物检疫合格证明》</span>
+              <span class="check-meta">必办</span>
+            </div>
+            <div class="guide-detail">带上宠物、宠主身份证件和免疫记录；证明日期要覆盖承运当天，别太早办到过期。<a href="javascript:void(0)" aria-disabled="true">杭州办理地点查询</a></div>
           </div>
-          <div class="check-meta">~10min<br>¥260</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="flight-carrier">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 – 6/16</span>
-            体检 + 疫苗本（部分航司核验）
+            <span class="when">购票前</span>
+            <div class="check-title">
+              <span class="title-text">确认软箱、口套、牵引绳、尿垫等物品</span>
+              <span class="check-meta">必办</span>
+            </div>
+            <ul class="mini-list">
+              <li id="carrierLimitText">海航不占座软箱 35×28×24cm，含宠物总重≤7kg</li>
+              <li id="extraSupplyText">犬类需戴口套；纸尿裤 / 尿垫用于客舱全程防护</li>
+            </ul>
           </div>
-          <div class="check-meta">~1h<br>¥200</div>
         </div>
-        <div class="check-item">
+        <div class="check-item" data-check-id="flight-docs">
           <span class="check-box"><svg><use href="#i-box"/></svg></span>
           <div class="check-body">
-            <span class="when">6/15 当天</span>
-            提前 2h 到机场，客舱宠物随身值机
+            <span class="when">申请前</span>
+            <div class="check-title">
+              <span id="agreementTitle" class="title-text">准备海航客舱宠物运输协议书</span>
+              <span class="check-meta">必办</span>
+            </div>
+            <div id="agreementGuide" class="guide-detail"><span id="agreementGuideText">海航需要签署《国内客舱宠物运输（猫、狗）协议书》；宠物身份证明如有则带上。</span><a id="agreementLink" href="https://www.hnair.com/xhtml/images/2024-12-04/7a684f11-8561-4d2f-8636-2e87e6736481.docx" target="_blank" rel="noopener">下载协议书</a></div>
           </div>
-          <div class="check-meta">~2h<br>¥1430</div>
+        </div>
+        <div class="check-item" data-check-id="flight-checkin">
+          <span class="check-box"><svg><use href="#i-box"/></svg></span>
+          <div class="check-body">
+            <span class="when" data-date-offset="0" data-date-extra="出发当天">出发当天</span>
+            <div class="check-title">
+              <span class="title-text">提前到机场柜台办理客舱宠物值机</span>
+              <span class="check-meta">当天</span>
+            </div>
+            <div class="guide-detail">带齐身份证件、检疫证明、宠物用品；现场可能称重、看软箱和检查材料。</div>
+          </div>
         </div>
       </div>
       <div class="done-line">
         <svg class="ic"><use href="#i-check"/></svg>
-        全部完成后，本趟可视为 OK
+        勾选后会保存在本页，下次打开仍可继续
       </div>
     </section>
 
-    <!-- 5 · C · 失败概率 -->
+    <!-- 5 · Risks -->
     <div class="sec-head">
-      <span><span class="tag">C</span> · 你需要知道的风险</span>
-      <span>FAIL RISK</span>
+      <span>风险提示</span>
+      <span>RISK</span>
     </div>
     <section class="sec">
-      <div class="detail">
-        客舱宠物服务通常需要提前申请，不同航司的受理时间、费用和确认方式不同。出票前先看清规则，能减少后续改签成本。
+      <div class="detail subtle">
+        这个方案的主要风险不在路线，而在航司执行：名额可能已满、软箱可能不符合所选航司要求，或检疫证明日期不符合承运要求。
       </div>
-      <div class="chips warn">
-        <span>申请 <b>需提前</b></span>
-        <span>最低 <b>CZ ¥1299</b></span>
-        <span>备选 <b>高铁 ¥460</b></span>
-      </div>
-      <div class="todo warn">申请不顺？查看高铁托运或自驾备选</div>
+      <a class="todo muted link-row" id="fallbackModesLink" href="results.html?dest=PEK&species=dog&weight=5&date=2026-07-20">
+        <span>申请不顺？查看高铁托运或自驾备选</span>
+        <svg class="ic"><use href="#i-arr-corner-right"/></svg>
+      </a>
     </section>
 
-    <!-- 6 · D · 时间轴 + 提醒 — 视觉重心 -->
+    <!-- 6 · timeline -->
     <div class="sec-head">
-      <span><span class="tag">D</span> · 你的时间轴</span>
+      <span>你的时间轴</span>
       <span>TIMELINE</span>
     </div>
     <section class="sec">
       <div class="timeline">
 
         <div class="node key">
-          <div class="node-when">T-5 · 6/15 周日</div>
+          <div class="node-when" data-date-extra="前">7月20日前</div>
           <div class="node-title">
-            客舱宠物申请 + 检疫证 + 软箱确认
-            <span class="node-flag">先核规则</span>
+            预订人票
+            <span class="node-flag">先看规则</span>
           </div>
           <div class="node-chips">
-            <span>办理点 <b>OTA平台 + 动物检疫申报点</b></span>
-            <span>材料 <b>3 项</b></span>
-            <span>耗时 <b>~3h</b></span>
+            <span>入口 <b>飞猪</b></span>
+            <span>航班 <b id="timelineFlightNo">HU7578</b></span>
+          </div>
+        </div>
+
+        <div class="node key">
+          <div class="node-when">人票后</div>
+          <div class="node-title">申请客舱宠物服务并支付宠物服务费</div>
+          <div class="node-chips">
+            <span>入口 <b id="timelineBookingEntry">海航 APP / 小程序 / 95339</b></span>
+            <span>费用 <b id="timelinePetFee">¥1430/航段</b></span>
           </div>
         </div>
 
         <div class="node">
-          <div class="node-when">T-2 · 6/15 周日</div>
-          <div class="node-title">开始体检窗口</div>
+          <div class="node-when">越早越好</div>
+          <div class="node-title">准备并检查疫苗本</div>
+          <div class="node-detail">确认狂犬疫苗已满 21 天且仍在有效期内。</div>
           <div class="node-chips">
-            <span>办理点 <b>宠物医院</b></span>
-            <span>材料 <b>1 项</b></span>
-            <span>耗时 <b>~1h</b></span>
+            <span>材料 <b>疫苗本 / 免疫记录</b></span>
           </div>
         </div>
 
         <div class="node">
-          <div class="node-when">T-1 · 6/16 周一</div>
-          <div class="node-title">完成体检 + 内外驱虫</div>
+          <div class="node-when" data-date-range="-3,-1">7月17日 - 7月19日</div>
+          <div class="node-title">办理《动物检疫合格证明》</div>
+          <div class="node-detail">带宠物到场，携带宠主身份证件和免疫记录；日期要覆盖承运当天。</div>
           <div class="node-chips">
-            <span>办理点 <b>宠物医院</b></span>
-            <span>材料 <b>2 项</b></span>
-            <span>耗时 <b>~1h</b></span>
+            <span>办理点 <b>检疫申报点 / 宠物医院</b></span>
+            <span>材料 <b>宠物到场 + 疫苗本</b></span>
           </div>
         </div>
 
         <div class="node dep">
-          <div class="node-when">T-0 · 7/20 周一 · 出发</div>
-          <div class="node-title"><b>提前 2 小时</b>到机场，客舱随身值机</div>
+          <div class="node-when" data-date-offset="0" data-date-extra="出发">7月20日 周一 · 出发</div>
+          <div class="node-title"><b>提前到机场</b>，走人工柜台办理客舱宠物值机</div>
           <div class="node-chips">
-            <span>办理点 <b>萧山 T4</b></span>
-            <span>材料 <b>5 项</b></span>
-            <span>耗时 <b>~3h</b></span>
+            <span>办理点 <b>所选航司柜台</b></span>
+            <span>材料 <b>证件 + 检疫证 + 软箱 + 口套</b></span>
           </div>
         </div>
 
@@ -609,26 +844,318 @@
       </div>
     </section>
 
-    <!-- 7 · E · 准备好了 → 去订票 (降级) -->
+    <!-- 7 · continue -->
     <div class="sec-head soft">
-      <span><span class="tag">E</span> · 准备好了，去订票</span>
-      <span>BOOK</span>
+      <span>继续操作</span>
+      <span>NEXT</span>
     </div>
     <section class="sec book">
       <div class="links">
-        <a href="#">跳转飞猪预订 JD5907
+        <a id="continueBookingLink" href="#" target="_blank" rel="noopener"><span id="continueBookingText">预订人票</span>
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
-        <a href="#">拨 95375 首都航客服
+        <a id="petTicketLink" href="tel:95339"><span id="petTicketLinkText">联系海航 95339 办理宠物票</span>
+          <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
+        <a id="policyLink" href="https://www.hnair.com/adnews/cwkcgafu/" target="_blank" rel="noopener">查看航司客舱宠物规则
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
       </div>
     </section>
 
     <div class="foot">
-      <span>SRC: flyai · Airtable · HU/CZ/MF/JD</span>
-      <span>UPDATED 05/11 09:41</span>
+      <span>政策来源：航司公开规则</span>
+      <span>UPDATED 05/11</span>
     </div>
 
     </div>
+    <div class="sheet" id="flightSheet" hidden>
+      <div class="sheet-panel">
+        <div class="sheet-head">
+          <div class="sheet-title">选择航班</div>
+          <button class="sheet-close" type="button" id="closeFlightSheet" aria-label="关闭">×</button>
+        </div>
+        <div id="flightOptions"></div>
+      </div>
+    </div>
   </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const departDate = params.get('date') || '2026-07-20';
+    const policyUrls = {
+      HU: 'https://www.hnair.com/adnews/cwkcgafu/',
+      MF: 'https://www.xiamenair.com/brandnew_CN/raw-content-page/98427.html',
+      CZ: 'https://www.csair.com/mcms/mcmsNewSite/zh/cn/build/index.html?page=pet_cabin&title=%E7%88%B1%E5%AE%A0%E8%BF%9B%E5%AE%A2%E8%88%B1',
+      JD: 'https://jdair.net/micro/main/help/6836d2389b38d44c7ad3c0c0',
+    };
+    const petServiceFees = {
+      HU: '¥1430/航段',
+      JD: '¥1430/航段',
+      MF: '¥1399/航段',
+      CZ: '¥1299 起',
+    };
+    const airlineRules = {
+      HU: {
+        name: '海航',
+        bookingEntry: '海航 APP / 小程序 / 95339',
+        bookingGuide: '不占座可在海航 APP / 小程序客舱宠物入口申请；也可拨 95339。占座宠物需拨 95339 或到直属售票处办理。',
+        hotline: '95339',
+        petTicketCta: '联系海航 95339 办理宠物票',
+        carrierLimit: '海航不占座软箱 35×28×24cm，含宠物总重≤7kg',
+        weightChip: '含箱限重',
+        weightValue: '≤7kg',
+        carrierSize: '35×28×24cm',
+        extraSupply: '犬类需戴口套；纸尿裤 / 尿垫用于客舱全程防护',
+        agreementTitle: '准备海航客舱宠物运输协议书',
+        agreementText: '海航需要签署《国内客舱宠物运输（猫、狗）协议书》；宠物身份证明如有则带上。',
+        agreementUrl: 'https://www.hnair.com/xhtml/images/2024-12-04/7a684f11-8561-4d2f-8636-2e87e6736481.docx',
+      },
+      MF: {
+        name: '厦航',
+        bookingEntry: '厦航官网 / APP / 小程序 / 95557',
+        bookingGuide: '厦航要求旅客和宠物一同出票；可通过厦航官网、APP、小程序、直销售票机构、95557 或在线客服申请。',
+        hotline: '95557',
+        petTicketCta: '联系厦航 95557 办理宠物服务',
+        carrierLimit: '厦航不占座软箱 35×28×24cm；政策未写明 kg 上限，主要看箱包尺寸和现场审核',
+        weightChip: '重量口径',
+        weightValue: '看箱体',
+        carrierSize: '35×28×24cm',
+        extraSupply: '犬类需戴口套；纸尿裤 / 尿垫用于客舱全程防护',
+        agreementTitle: '准备厦航要求的运输材料',
+        agreementText: '厦航规则要求动物检疫合格证明和小动物疫苗注射证明；协议书如页面或客服要求，再按厦航入口补齐。',
+        agreementUrl: '',
+      },
+      CZ: {
+        name: '南航',
+        bookingEntry: '南航 APP / 小程序 / 95539',
+        bookingGuide: '南航可在 APP、小程序、H5 等官方渠道下单；需在航班计划起飞前完成申请，出发当天到柜台办理。',
+        hotline: '95539',
+        petTicketCta: '联系南航 95539 咨询宠物服务',
+        carrierLimit: '南航客舱软箱 35×28×24cm；当前规则按箱体尺寸判断',
+        weightChip: '重量口径',
+        weightValue: '看箱体',
+        carrierSize: '35×28×24cm',
+        extraSupply: '犬类需戴口套；纸尿裤 / 尿垫用于客舱全程防护',
+        agreementTitle: '准备南航客舱宠物运输协议书',
+        agreementText: '南航需要旅客阅读并签署《客舱宠物运输协议书》；按南航小程序 / 柜台提示完成。',
+        agreementUrl: '',
+      },
+      JD: {
+        name: '首航',
+        bookingEntry: '海南航空小程序 / 95375',
+        bookingGuide: '首航客舱宠物可走海南航空微信小程序「特殊出行服务-客舱宠物」自助下单，也可拨 95375 预约。',
+        hotline: '95375',
+        petTicketCta: '联系首航 95375 办理宠物服务',
+        carrierLimit: '首航不占座软箱 35×28×24cm；政策未写明 kg 上限，主要看箱包尺寸和现场审核',
+        weightChip: '重量口径',
+        weightValue: '看箱体',
+        carrierSize: '35×28×24cm',
+        extraSupply: '犬类需戴口套；纸尿裤 / 尿垫用于客舱全程防护',
+        agreementTitle: '准备首航客舱运输宠物协议书',
+        agreementText: '首航需要填写《客舱运输宠物协议书》，并准备动物检疫合格证明和犬类疫苗注射证明。',
+        agreementUrl: 'https://www.jdair.net/fecms.pub.bucket.jd/JDCW0403.pdf',
+      },
+    };
+    const fallbackFlights = [
+      {
+        airline_code: 'HU',
+        airline_name: '海航',
+        flight_no: 'HU7378',
+        dep_time: '07:30',
+        arr_time: '09:45',
+        dep_airport: '杭州萧山 T3',
+        arr_airport: '北京首都 T2',
+        duration_min: 135,
+        ticket_price: 400,
+        booking_url: 'https://a.feizhu.com/08QPEh',
+      },
+      {
+        airline_code: 'MF',
+        airline_name: '厦航',
+        flight_no: 'MF8129',
+        dep_time: '07:50',
+        arr_time: '10:05',
+        dep_airport: '杭州萧山 T3',
+        arr_airport: '北京大兴',
+        duration_min: 135,
+        ticket_price: 440,
+        booking_url: 'https://a.feizhu.com/0uRbFb',
+      },
+      {
+        airline_code: 'HU',
+        airline_name: '海航',
+        flight_no: 'HU7578',
+        dep_time: '10:30',
+        arr_time: '12:40',
+        dep_airport: '杭州萧山 T3',
+        arr_airport: '北京首都 T2',
+        duration_min: 130,
+        ticket_price: 440,
+        booking_url: 'https://a.feizhu.com/1EcwJ7',
+      },
+    ];
+    let flights = rankFlights(fallbackFlights);
+    let selectedFlight = flights[0];
+
+    function parseDate(value) {
+      const date = new Date(`${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? new Date('2026-07-20T00:00:00') : date;
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function formatDate(date, withWeek = false) {
+      const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()];
+      const text = `${date.getMonth() + 1}月${date.getDate()}日`;
+      return withWeek ? `${text} ${week}` : text;
+    }
+
+    function hydrateDates() {
+      const date = parseDate(departDate);
+      document.querySelector('#flightDateMeta').textContent = formatDate(date, true);
+      document.querySelectorAll('[data-date-offset]').forEach((node) => {
+        const current = addDays(date, Number(node.dataset.dateOffset || 0));
+        const extra = node.dataset.dateExtra ? ` · ${node.dataset.dateExtra}` : '';
+        node.textContent = `${formatDate(current, true)}${extra}`;
+      });
+      document.querySelectorAll('[data-date-range]').forEach((node) => {
+        const [start, end] = node.dataset.dateRange.split(',').map(Number);
+        node.textContent = `${formatDate(addDays(date, start))} - ${formatDate(addDays(date, end))}`;
+      });
+      const before = document.querySelector('[data-date-extra="前"]');
+      if (before) before.textContent = `${formatDate(date)}前`;
+    }
+
+    function durationText(minutes) {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      return m ? `${h}h${m}m` : `${h}h`;
+    }
+
+    function priceText(price) {
+      return price === null || price === undefined ? '—' : `¥${Math.round(price).toLocaleString('zh-CN')}`;
+    }
+
+    function minutesOf(time) {
+      const [hours, minutes] = String(time || '').split(':').map(Number);
+      return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : 0;
+    }
+
+    function rankFlights(list) {
+      return [...list].sort((a, b) => {
+        const aTime = minutesOf(a.dep_time);
+        const bTime = minutesOf(b.dep_time);
+        const aComfort = aTime >= 600 ? 0 : 1;
+        const bComfort = bTime >= 600 ? 0 : 1;
+        return aComfort - bComfort || aTime - bTime;
+      });
+    }
+
+    function renderFlight(flight) {
+      selectedFlight = flight;
+      const rule = airlineRules[flight.airline_code] || airlineRules.HU;
+      document.querySelector('#flightCarrierTitle').textContent = `${flight.airline_name} ${flight.flight_no}`;
+      document.querySelector('#flightDepTime').textContent = flight.dep_time;
+      document.querySelector('#flightArrTime').textContent = flight.arr_time;
+      document.querySelector('#flightDepPlace').textContent = flight.dep_airport;
+      document.querySelector('#flightArrPlace').textContent = flight.arr_airport;
+      document.querySelector('#flightDuration').textContent = durationText(flight.duration_min);
+      document.querySelector('#flightPrice').textContent = priceText(flight.ticket_price);
+      document.querySelector('#petServiceFee').textContent = petServiceFees[flight.airline_code] || '以航司为准';
+      document.querySelector('#weightChip').innerHTML = `${rule.weightChip} <b>${rule.weightValue}</b>`;
+      document.querySelector('#carrierSizeChip').textContent = rule.carrierSize;
+      document.querySelector('#petTicketGuide').textContent = rule.bookingGuide;
+      document.querySelector('#carrierLimitText').textContent = rule.carrierLimit;
+      document.querySelector('#extraSupplyText').textContent = rule.extraSupply;
+      document.querySelector('#agreementTitle').textContent = rule.agreementTitle;
+      document.querySelector('#agreementGuideText').textContent = rule.agreementText;
+      const agreementLink = document.querySelector('#agreementLink');
+      agreementLink.hidden = !rule.agreementUrl;
+      agreementLink.textContent = rule.agreementUrl ? '下载协议书' : '';
+      agreementLink.href = rule.agreementUrl || '#';
+      document.querySelector('#flightBookingLink').href = flight.booking_url || '#';
+      document.querySelector('#continueBookingLink').href = flight.booking_url || '#';
+      document.querySelector('#continueBookingText').textContent = `预订 ${flight.flight_no} 人票`;
+      document.querySelector('#petTicketLink').href = `tel:${rule.hotline}`;
+      document.querySelector('#petTicketLinkText').textContent = rule.petTicketCta;
+      document.querySelector('#timelineFlightNo').textContent = flight.flight_no;
+      document.querySelector('#timelineBookingEntry').textContent = rule.bookingEntry;
+      document.querySelector('#timelinePetFee').textContent = petServiceFees[flight.airline_code] || '以航司为准';
+      document.querySelector('#policyLink').href = policyUrls[flight.airline_code] || '#';
+      document.querySelector('#inlinePolicyLink').href = policyUrls[flight.airline_code] || '#';
+      renderFlightOptions();
+    }
+
+    function renderFlightOptions() {
+      document.querySelector('#flightOptions').innerHTML = flights.map((flight, index) => `
+        <button class="flight-option ${flight.flight_no === selectedFlight.flight_no ? 'active' : ''}" type="button" data-index="${index}">
+          <div class="flight-option-main">
+            <b>${flight.flight_no} · ${flight.airline_name}</b>
+            <span>${priceText(flight.ticket_price)}</span>
+          </div>
+          <div class="flight-option-sub">${flight.dep_time} ${flight.dep_airport} → ${flight.arr_time} ${flight.arr_airport} · ${durationText(flight.duration_min)}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('.flight-option').forEach((button) => {
+        button.addEventListener('click', () => {
+          renderFlight(flights[Number(button.dataset.index)]);
+          document.querySelector('#flightSheet').hidden = true;
+        });
+      });
+    }
+
+    async function loadFlights() {
+      const requestParams = new URLSearchParams(location.search);
+      if (!requestParams.has('dest')) requestParams.set('dest', 'PEK');
+      if (!requestParams.has('species')) requestParams.set('species', 'dog');
+      if (!requestParams.has('weight')) requestParams.set('weight', '5');
+      if (!requestParams.has('date')) requestParams.set('date', departDate);
+      document.querySelector('#fallbackModesLink').href = `results.html?${requestParams.toString()}`;
+      renderFlight(flights[0]);
+      try {
+        const response = await fetch(`/flight-search.json?${requestParams.toString()}`);
+        const payload = await response.json();
+        if (response.ok && Array.isArray(payload.flights) && payload.flights.length) {
+          flights = rankFlights(payload.flights);
+          renderFlight(flights[0]);
+        }
+      } catch {}
+    }
+
+    const storageKey = 'pawport:detail-flight:checks';
+    const savedChecks = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    const items = document.querySelectorAll('.check-item[data-check-id]');
+
+    function setChecked(item, checked) {
+      const icon = item.querySelector('.check-box use');
+      item.classList.toggle('done', checked);
+      item.querySelector('.check-box').classList.toggle('done', checked);
+      icon.setAttribute('href', checked ? '#i-box-check' : '#i-box');
+      savedChecks[item.dataset.checkId] = checked;
+      localStorage.setItem(storageKey, JSON.stringify(savedChecks));
+    }
+
+    items.forEach((item) => {
+      setChecked(item, Boolean(savedChecks[item.dataset.checkId]));
+      const box = item.querySelector('.check-box');
+      box.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setChecked(item, !item.classList.contains('done'));
+      });
+    });
+    document.querySelector('#changeFlightBtn').addEventListener('click', () => {
+      document.querySelector('#flightSheet').hidden = false;
+    });
+    document.querySelector('#closeFlightSheet').addEventListener('click', () => {
+      document.querySelector('#flightSheet').hidden = true;
+    });
+    document.querySelector('#flightSheet').addEventListener('click', (event) => {
+      if (event.target.id === 'flightSheet') event.currentTarget.hidden = true;
+    });
+    hydrateDates();
+    loadFlights();
+  </script>
 </body>
 </html>

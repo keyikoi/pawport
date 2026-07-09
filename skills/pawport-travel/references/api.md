@@ -2,16 +2,16 @@
 
 ## Endpoint
 
-Temporary demo service:
+Current demo service:
 
 ```text
-POST https://<pawport-service-domain>/pawport-recommend.json
+POST https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json
 ```
 
-Stable production integration:
+If Pawport is redeployed:
 
 ```text
-Replace the temporary demo URL with the Pawport server URL provided by the owner.
+Replace this URL with the latest Pawport server URL provided by the owner.
 ```
 
 Do not put Airtable credentials in an agent package. The agent calls Pawport's server; the server handles maintained data and returns a processed result.

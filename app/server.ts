@@ -1,7 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 import {
   type AirlinePolicy,
@@ -12,20 +14,20 @@ import {
   type Species,
   type WeightConstraintType,
   eligibleAirlines,
-} from '../prototypes/eligibility';
+} from './lib/eligibility';
 import {
   AIRLINE_TABLE,
   type AirtableRecord,
   fetchAllRecords,
   loadDotEnv,
   readAirtableEnv,
-} from '../prototypes/airtable';
+} from './lib/airtable';
 import {
   DRIVE_6OD,
   FLIGHT_HAS_DIRECT,
   RAIL_6OD,
   type DestCode,
-} from '../prototypes/fixtures/rail-drive-6od';
+} from './lib/rail-drive-6od';
 
 loadDotEnv();
 
@@ -34,6 +36,7 @@ const publicDir = join(__dirname, 'public');
 const airlineSnapshotPath = join(__dirname, 'data', 'airline-policies.snapshot.json');
 const port = Number(process.env.PORT ?? 4321);
 const host = process.env.HOST ?? '0.0.0.0';
+const execFileAsync = promisify(execFile);
 
 type ModeStatus = 'ok' | 'cond' | 'no';
 type TransportMode = 'flight' | 'rail' | 'drive';
@@ -79,6 +82,26 @@ interface SkillRecommendRequest {
   };
 }
 
+interface FlightSearchResult {
+  source: 'flyai' | 'fallback';
+  flights: FlightOption[];
+}
+
+interface FlightOption {
+  airline_code: string;
+  airline_name: string;
+  flight_no: string;
+  dep_time: string;
+  arr_time: string;
+  dep_airport: string;
+  arr_airport: string;
+  dep_terminal: string;
+  arr_terminal: string;
+  duration_min: number;
+  ticket_price: number | null;
+  booking_url: string | null;
+}
+
 const DEST: Record<DestCode, { name: string; airport: string; trainFare: number; flightFare: number; flightEta: number }> = {
   SHA: { name: '上海', airport: 'PVG', trainFare: 73, flightFare: 0, flightEta: 0 },
   PEK: { name: '北京', airport: 'PKX', trainFare: 644, flightFare: 520, flightEta: 2.3 },
@@ -91,7 +114,7 @@ const DEST: Record<DestCode, { name: string; airport: string; trainFare: number;
 const DEST_CODES = Object.keys(DEST) as DestCode[];
 
 let airlineCache: { at: number; records: AirtableRecord[] } | null = null;
-const CACHE_MS = 5 * 60 * 1000;
+const CACHE_MS = 30 * 60 * 1000;
 
 function parseDestinationExclusions(text: unknown): ExclusionRule[] {
   if (typeof text !== 'string' || !text.trim()) return [];
@@ -155,7 +178,8 @@ async function loadAirlines(): Promise<{ policies: AirlinePolicy[]; records: Air
   if (airlineCache && Date.now() - airlineCache.at < CACHE_MS) {
     return { records: airlineCache.records, policies: airlineCache.records.map(recordToAirline) };
   }
-  if (!process.env.AIRTABLE_TOKEN) {
+  const dataSource = process.env.PAWPORT_DATA_SOURCE;
+  if (dataSource === 'snapshot' || !process.env.AIRTABLE_TOKEN || !process.env.AIRTABLE_BASE_ID) {
     const records = JSON.parse(await readFile(airlineSnapshotPath, 'utf8')) as AirtableRecord[];
     airlineCache = { at: Date.now(), records };
     return { records, policies: records.map(recordToAirline) };
@@ -292,6 +316,144 @@ function rank(modes: ModeResult[]): ModeResult[] {
   });
 }
 
+function flightCode(transportNo: unknown): string | null {
+  if (typeof transportNo !== 'string') return null;
+  return transportNo.match(/^[A-Z]{2}/)?.[0] ?? null;
+}
+
+function fallbackFlights(dest: DestCode): FlightSearchResult {
+  if (dest !== 'PEK') return { source: 'fallback', flights: [] };
+  return {
+    source: 'fallback',
+    flights: [
+      {
+        airline_code: 'HU',
+        airline_name: '海航',
+        flight_no: 'HU7378',
+        dep_time: '07:30',
+        arr_time: '09:45',
+        dep_airport: '杭州萧山 T3',
+        arr_airport: '北京首都 T2',
+        dep_terminal: 'T3',
+        arr_terminal: 'T2',
+        duration_min: 135,
+        ticket_price: 400,
+        booking_url: 'https://a.feizhu.com/08QPEh',
+      },
+      {
+        airline_code: 'MF',
+        airline_name: '厦航',
+        flight_no: 'MF8129',
+        dep_time: '07:50',
+        arr_time: '10:05',
+        dep_airport: '杭州萧山 T3',
+        arr_airport: '北京大兴',
+        dep_terminal: 'T3',
+        arr_terminal: '',
+        duration_min: 135,
+        ticket_price: 440,
+        booking_url: 'https://a.feizhu.com/0uRbFb',
+      },
+      {
+        airline_code: 'HU',
+        airline_name: '海航',
+        flight_no: 'HU7578',
+        dep_time: '10:30',
+        arr_time: '12:40',
+        dep_airport: '杭州萧山 T3',
+        arr_airport: '北京首都 T2',
+        dep_terminal: 'T3',
+        arr_terminal: 'T2',
+        duration_min: 130,
+        ticket_price: 440,
+        booking_url: 'https://a.feizhu.com/1EcwJ7',
+      },
+    ],
+  };
+}
+
+function timeOf(dateTime: unknown): string {
+  return typeof dateTime === 'string' ? dateTime.slice(11, 16) : '';
+}
+
+function minutesOf(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return 0;
+  return hours * 60 + minutes;
+}
+
+function airportLabel(city: string, station: unknown, terminal: string): string {
+  const stationName = String(station ?? '').trim();
+  const fullName = stationName && !stationName.includes(city) ? `${city}${stationName}` : stationName || city;
+  return terminal ? `${fullName} ${terminal}` : fullName;
+}
+
+function rankPetTravelFlights(flights: FlightOption[]): FlightOption[] {
+  return flights.sort((a, b) => {
+    const aTime = minutesOf(a.dep_time);
+    const bTime = minutesOf(b.dep_time);
+    const aComfort = aTime >= 10 * 60 ? 0 : 1;
+    const bComfort = bTime >= 10 * 60 ? 0 : 1;
+    return aComfort - bComfort || aTime - bTime;
+  });
+}
+
+async function searchFlights(url: URL): Promise<FlightSearchResult> {
+  const dest = (url.searchParams.get('dest') ?? 'PEK').toUpperCase() as DestCode;
+  const species = (url.searchParams.get('species') ?? 'dog') as Species;
+  const weight = Number(url.searchParams.get('weight') ?? '5');
+  const depDate = url.searchParams.get('date') ?? url.searchParams.get('dep_date') ?? '2026-07-20';
+  if (!DEST_CODES.includes(dest)) throw new Error(`暂不支持目的地：${dest}`);
+
+  const { policies, records } = await loadAirlines();
+  const flight = flightMode(dest, species, weight, policies, records);
+  const allowedCodes = new Set((flight.carriers ?? []).map((carrier) => carrier.code));
+  if (!allowedCodes.size) return { source: 'flyai', flights: [] };
+
+  try {
+    const { stdout } = await execFileAsync('flyai', [
+      'search-flight',
+      '--origin', '杭州',
+      '--destination', DEST[dest].name,
+      '--dep-date', depDate,
+      '--journey-type', '1',
+      '--seat-class-name', 'economy',
+      '--sort-type', '2',
+    ], { timeout: 12000, maxBuffer: 1024 * 1024 });
+    const parsed = JSON.parse(stdout);
+    const items = Array.isArray(parsed?.data?.itemList) ? parsed.data.itemList : [];
+    const flights: FlightOption[] = items
+      .map((item: any) => {
+        const segment = item?.journeys?.[0]?.segments?.[0];
+        const code = flightCode(segment?.marketingTransportNo);
+        if (!segment || !code || !allowedCodes.has(code)) return null;
+        const airlineName = AIRLINE_SHORT_NAME[code] ?? String(segment.marketingTransportName ?? code).split('|').at(-1) ?? code;
+        const depTerm = String(segment.depTerm ?? '');
+        const arrTerm = String(segment.arrTerm ?? '');
+        return {
+          airline_code: code,
+          airline_name: airlineName,
+          flight_no: String(segment.marketingTransportNo),
+          dep_time: timeOf(segment.depDateTime),
+          arr_time: timeOf(segment.arrDateTime),
+          dep_airport: airportLabel('杭州', segment.depStationShortName ?? segment.depStationName ?? '萧山', depTerm),
+          arr_airport: airportLabel(DEST[dest].name, segment.arrStationShortName ?? segment.arrStationName, arrTerm),
+          dep_terminal: depTerm,
+          arr_terminal: arrTerm,
+          duration_min: Number(segment.duration ?? item.totalDuration ?? 0),
+          ticket_price: item.ticketPrice ? Number(item.ticketPrice) : null,
+          booking_url: typeof item.jumpUrl === 'string' ? item.jumpUrl : null,
+        } satisfies FlightOption;
+      })
+      .filter(Boolean);
+    rankPetTravelFlights(flights);
+    flights.splice(5);
+    return { source: 'flyai', flights };
+  } catch {
+    return fallbackFlights(dest);
+  }
+}
+
 async function recommend(url: URL) {
   const dest = (url.searchParams.get('dest') ?? 'PEK').toUpperCase() as DestCode;
   const species = (url.searchParams.get('species') ?? 'dog') as Species;
@@ -409,6 +571,12 @@ createServer(async (req, res) => {
 
     if (url.pathname === '/api/recommend' || url.pathname === '/recommend.json') {
       const data = await recommend(url);
+      send(res, 200, JSON.stringify(data, null, 2), 'application/json; charset=utf-8');
+      return;
+    }
+
+    if (url.pathname === '/api/flights' || url.pathname === '/flight-search.json') {
+      const data = await searchFlights(url);
       send(res, 200, JSON.stringify(data, null, 2), 'application/json; charset=utf-8');
       return;
     }
