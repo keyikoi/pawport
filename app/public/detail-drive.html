@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=375, viewport-fit=cover">
 <title>Pawport · 自驾详情</title>
 <!--
   v3 改动（基于设计师 keyi 对 v2 的精修反馈）：
@@ -415,6 +415,8 @@
     border-top:1px solid var(--line);
   }
 </style>
+<link rel="stylesheet" href="/mobile-shell.css?v=14">
+<script src="/desktop-preview.js?v=5" defer></script>
 </head>
 <body>
   <!--
@@ -500,7 +502,7 @@
       </div>
       <div class="meta-pills">
         <span>行程 <b id="driveRouteMeta">杭州 → 北京</b></span>
-        <span class="accent">出发 <b id="driveDateMeta">7月20日 周一</b></span>
+        <span class="accent">出发 <b id="driveDateMeta">待选择</b></span>
       </div>
     </section>
 
@@ -617,7 +619,7 @@
       <div class="timeline">
 
         <div class="node key">
-          <div class="node-when" data-date-extra="前">7月20日前</div>
+          <div class="node-when" data-date-extra="前">出发日前</div>
           <div class="node-title">
             路线、休息点和驾驶人确认
             <span class="node-flag">先排路程</span>
@@ -647,7 +649,7 @@
         </div>
 
         <div class="node dep">
-          <div class="node-when" data-date-offset="0" data-date-extra="出发">7月20日 周一 · 出发</div>
+          <div class="node-when" data-date-offset="0" data-date-extra="出发">出发日</div>
           <div class="node-title"><b>每 90–120 分钟</b>停车休息一次</div>
           <div class="node-chips">
             <span>办理点 <b>服务区</b></span>
@@ -681,7 +683,7 @@
       <div class="links">
         <a id="amapRouteLink" href="https://uri.amap.com/route?from=120.1551,30.2741,%E6%9D%AD%E5%B7%9E&to=116.4074,39.9042,%E5%8C%97%E4%BA%AC&mode=car" target="_blank" rel="noreferrer">打开高德规划路线
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
-        <a id="flightBackupLink" href="detail-flight.html?dest=PEK&species=dog&weight=5&date=2026-07-20">查看飞机客舱备选
+        <a id="flightBackupLink" href="detail-flight.html?dest=PEK&species=dog&weight=5">查看飞机客舱备选
           <span class="arr"><svg><use href="#i-arr-up-right"/></svg></span></a>
       </div>
     </section>
@@ -693,9 +695,10 @@
 
     </div>
   </div>
+  <script src="/date-utils.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const departDate = params.get('date') || '2026-07-20';
+    const departDate = PawportDate.normalize(params.get('date'));
     const destinations = {
       PEK: { name: '北京', distance: 1246, toll: '¥624', eta: '12h48m', coord: '116.4074,39.9042' },
       SHA: { name: '上海', distance: 176, toll: '¥86', eta: '2h35m', coord: '121.4737,31.2304' },
@@ -708,7 +711,7 @@
 
     function parseDate(value) {
       const date = new Date(`${value}T00:00:00`);
-      return Number.isNaN(date.getTime()) ? new Date('2026-07-20T00:00:00') : date;
+      return Number.isNaN(date.getTime()) ? PawportDate.parseISO(PawportDate.defaultISO()) : date;
     }
 
     function addDays(date, days) {

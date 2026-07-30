@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=375, viewport-fit=cover">
 <title>Pawport · 高铁托运详情</title>
 <!--
   v3 改动（基于设计师 keyi 对 v2 的精修反馈）：
@@ -421,6 +421,8 @@
     border-top:1px solid var(--line);
   }
 </style>
+<link rel="stylesheet" href="/mobile-shell.css?v=14">
+<script src="/desktop-preview.js?v=5" defer></script>
 </head>
 <body>
   <!--
@@ -506,7 +508,7 @@
       </div>
       <div class="meta-pills">
         <span>行程 <b id="railRouteMeta">杭州 → 北京</b></span>
-        <span class="accent">出发 <b id="railDateMeta">7月20日 周一</b></span>
+        <span class="accent">出发 <b id="railDateMeta">待选择</b></span>
       </div>
     </section>
 
@@ -624,7 +626,7 @@
       <div class="timeline">
 
         <div class="node key">
-          <div class="node-when" data-date-extra="前">7月20日前</div>
+          <div class="node-when" data-date-extra="前">出发日前</div>
           <div class="node-title">
             查询宠物仓位，预订人票
             <span class="node-flag">先查仓位</span>
@@ -654,7 +656,7 @@
         </div>
 
         <div class="node dep">
-          <div class="node-when" data-date-offset="0" data-date-extra="出发">7月20日 周一 · 出发</div>
+          <div class="node-when" data-date-offset="0" data-date-extra="出发">出发日</div>
           <div class="node-title"><b>提前 2 小时</b>到站，办理宠物托运</div>
           <div class="node-chips">
             <span>办理点 <b>杭州东中铁快运</b></span>
@@ -700,9 +702,10 @@
 
     </div>
   </div>
+  <script src="/date-utils.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const departDate = params.get('date') || '2026-07-20';
+    const departDate = PawportDate.normalize(params.get('date'));
     const destinations = {
       PEK: { name: '北京', railStation: '北京南' },
       SHA: { name: '上海', railStation: '上海虹桥' },
@@ -734,7 +737,7 @@
 
     function parseDate(value) {
       const date = new Date(`${value}T00:00:00`);
-      return Number.isNaN(date.getTime()) ? new Date('2026-07-20T00:00:00') : date;
+      return Number.isNaN(date.getTime()) ? PawportDate.parseISO(PawportDate.defaultISO()) : date;
     }
 
     function addDays(date, days) {

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=375, viewport-fit=cover">
 <title>Pawport · P4 · 飞机客舱详情</title>
 <!--
   v3 改动（基于设计师 keyi 对 v2 的精修反馈）：
@@ -543,6 +543,8 @@
     border-top:1px solid var(--line);
   }
 </style>
+<link rel="stylesheet" href="/mobile-shell.css?v=14">
+<script src="/desktop-preview.js?v=5" defer></script>
 </head>
 <body>
   <!--
@@ -633,7 +635,7 @@
       </div>
       <div class="meta-pills">
         <span>行程 <b id="routeMeta">杭州 → 北京</b></span>
-        <span class="accent">出发 <b id="flightDateMeta">7月20日 周一</b></span>
+        <span class="accent">出发 <b id="flightDateMeta">待选择</b></span>
       </div>
     </section>
 
@@ -765,7 +767,7 @@
       <div class="detail subtle">
         这个方案的主要风险不在路线，而在航司执行：名额可能已满、软箱可能不符合所选航司要求，或检疫证明日期不符合承运要求。
       </div>
-      <a class="todo muted link-row" id="fallbackModesLink" href="results.html?dest=PEK&species=dog&weight=5&date=2026-07-20">
+      <a class="todo muted link-row" id="fallbackModesLink" href="results.html?dest=PEK&species=dog&weight=5">
         <span>申请不顺？查看高铁托运或自驾备选</span>
         <svg class="ic"><use href="#i-arr-corner-right"/></svg>
       </a>
@@ -780,7 +782,7 @@
       <div class="timeline">
 
         <div class="node key">
-          <div class="node-when" data-date-extra="前">7月20日前</div>
+          <div class="node-when" data-date-extra="前">出发日前</div>
           <div class="node-title">
             预订人票
             <span class="node-flag">先看规则</span>
@@ -820,7 +822,7 @@
         </div>
 
         <div class="node dep">
-          <div class="node-when" data-date-offset="0" data-date-extra="出发">7月20日 周一 · 出发</div>
+          <div class="node-when" data-date-offset="0" data-date-extra="出发">出发日</div>
           <div class="node-title"><b>提前到机场</b>，走人工柜台办理客舱宠物值机</div>
           <div class="node-chips">
             <span>办理点 <b>所选航司柜台</b></span>
@@ -876,9 +878,10 @@
       </div>
     </div>
   </div>
+  <script src="/date-utils.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const departDate = params.get('date') || '2026-07-20';
+    const departDate = PawportDate.normalize(params.get('date'));
     const destinations = {
       PEK: { name: '北京', flightAirport: '北京首都 T2', distance: 1246 },
       SHA: { name: '上海', flightAirport: '上海虹桥 T2', distance: 176 },
@@ -1006,7 +1009,7 @@
 
     function parseDate(value) {
       const date = new Date(`${value}T00:00:00`);
-      return Number.isNaN(date.getTime()) ? new Date('2026-07-20T00:00:00') : date;
+      return Number.isNaN(date.getTime()) ? PawportDate.parseISO(PawportDate.defaultISO()) : date;
     }
 
     function addDays(date, days) {

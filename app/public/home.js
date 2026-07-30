@@ -9,6 +9,8 @@ const destLabel = document.querySelector('#destLabel');
 const dateInput = document.querySelector('#dateInput');
 const dateLabel = document.querySelector('#dateLabel');
 const dateSub = document.querySelector('#dateSub');
+const datePicker = document.querySelector('#datePicker');
+const confirmDate = document.querySelector('#confirmDate');
 const stateButtons = Array.from(document.querySelectorAll('[data-state-btn]'));
 
 const speciesText = { dog: '狗', cat: '猫' };
@@ -111,13 +113,18 @@ document.querySelectorAll('[data-city]').forEach((button) => {
   });
 });
 
-document.querySelectorAll('[data-date]').forEach((button) => {
-  button.addEventListener('click', () => {
-    dateInput.value = button.dataset.date;
-    dateLabel.textContent = button.dataset.label;
-    dateSub.textContent = dateSubText(button.dataset.date, button.dataset.weekday);
-    closeSheet(button);
-  });
+function setDepartDate(value) {
+  const normalized = PawportDate.normalize(value);
+  const weekday = PawportDate.weekdayLabel(normalized);
+  dateInput.value = normalized;
+  datePicker.value = normalized;
+  dateLabel.textContent = PawportDate.formatLabel(normalized);
+  dateSub.textContent = dateSubText(normalized, weekday);
+}
+
+confirmDate.addEventListener('click', () => {
+  setDepartDate(datePicker.value);
+  closeSheet(confirmDate);
 });
 
 stateButtons.forEach((button) => {
@@ -145,4 +152,6 @@ form.addEventListener('submit', (event) => {
 });
 
 restorePet();
-dateSub.textContent = dateSubText(dateInput.value, '周一');
+datePicker.min = PawportDate.todayISO();
+datePicker.max = PawportDate.maxISO();
+setDepartDate(PawportDate.defaultISO());

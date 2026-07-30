@@ -38,6 +38,26 @@ const port = Number(process.env.PORT ?? 4321);
 const host = process.env.HOST ?? '0.0.0.0';
 const execFileAsync = promisify(execFile);
 
+function addDaysISO(value: string, days: number): string {
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return date.toISOString().slice(0, 10);
+}
+
+function defaultDepartDate(value?: string | null): string {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const max = addDaysISO(today, 60);
+  const fallback = addDaysISO(today, 30);
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= today && value <= max
+    ? value
+    : fallback;
+}
+
 type ModeStatus = 'ok' | 'cond' | 'no';
 type TransportMode = 'flight' | 'rail' | 'drive';
 
@@ -443,7 +463,7 @@ async function searchFlights(url: URL): Promise<FlightSearchResult> {
   const dest = (url.searchParams.get('dest') ?? 'PEK').toUpperCase() as DestCode;
   const species = (url.searchParams.get('species') ?? 'dog') as Species;
   const weight = Number(url.searchParams.get('weight') ?? '5');
-  const depDate = url.searchParams.get('date') ?? url.searchParams.get('dep_date') ?? '2026-07-20';
+  const depDate = defaultDepartDate(url.searchParams.get('date') ?? url.searchParams.get('dep_date'));
   if (!DEST_CODES.includes(dest)) throw new Error(`暂不支持目的地：${dest}`);
 
   const { policies, records } = await loadAirlines();
@@ -584,12 +604,19 @@ async function skillRecommend(input: SkillRecommendRequest) {
   };
 }
 
-function send(res: ServerResponse, status: number, body: string | Buffer, type = 'text/plain; charset=utf-8') {
+function send(
+  res: ServerResponse,
+  status: number,
+  body: string | Buffer,
+  type = 'text/plain; charset=utf-8',
+  headers: Record<string, string> = {},
+) {
   res.writeHead(status, {
     'access-control-allow-headers': 'content-type',
     'access-control-allow-methods': 'GET,POST,OPTIONS',
     'access-control-allow-origin': '*',
     'content-type': type,
+    ...headers,
   });
   res.end(body);
 }
@@ -642,7 +669,19 @@ createServer(async (req, res) => {
     const safePath = normalize(pathname).replace(/^(\.\.[/\\])+/, '');
     const filePath = join(publicDir, safePath);
     const data = await readFile(filePath);
-    send(res, 200, data, contentTypes[extname(filePath)] ?? 'application/octet-stream');
+    const extension = extname(filePath);
+    const cacheControl = pathname.startsWith('/assets/')
+      ? 'public, max-age=31536000, immutable'
+      : extension === '.html'
+        ? 'no-store'
+        : 'public, max-age=3600';
+    send(
+      res,
+      200,
+      data,
+      contentTypes[extension] ?? 'application/octet-stream',
+      { 'cache-control': cacheControl },
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (message.includes('ENOENT')) {

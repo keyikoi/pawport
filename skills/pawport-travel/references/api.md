@@ -5,7 +5,7 @@
 Current demo service:
 
 ```text
-POST https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json
+POST https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json
 ```
 
 If Pawport is redeployed:

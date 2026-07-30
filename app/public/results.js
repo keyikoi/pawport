@@ -42,7 +42,7 @@ function time(value) {
 
 function shortDate(value) {
   const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match ? `${match[2]}/${match[3]}` : '07/20';
+  return match ? `${match[2]}/${match[3]}` : PawportDate.shortLabel(PawportDate.defaultISO());
 }
 
 function escapeHtml(text) {
@@ -162,7 +162,7 @@ async function loadRecommendation() {
   if (!params.has('dest')) params.set('dest', 'PEK');
   if (!params.has('species')) params.set('species', 'dog');
   if (!params.has('weight')) params.set('weight', '5');
-  if (!params.has('date')) params.set('date', '2026-07-20');
+  params.set('date', PawportDate.normalize(params.get('date')));
   currentParams = params;
 
   try {

@@ -30,7 +30,7 @@ If FlyAI is unavailable, Pawport can still return a route-level demo answer, but
 Current demo service:
 
 ```text
-POST https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json
+POST https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json
 ```
 
 If the Pawport owner redeploys the service, replace this URL with the latest service URL.

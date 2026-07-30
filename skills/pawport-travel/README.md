@@ -42,7 +42,7 @@ This package does not contain Airtable credentials and does not let agents read 
 
 ```bash
 python3 scripts/call_pawport.py \
-  --url "https://20a2491713d29bc63fc503e9a9908437038272.fai-sandbox.alibaba-inc.com/pawport-recommend.json" \
+  --url "https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json" \
   --destination PEK \
   --species dog \
   --breed 比熊 \
