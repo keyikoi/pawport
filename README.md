@@ -1,41 +1,68 @@
-# Pawport · Hackathon Submission
+# Pawport · 携宠出发指南
 
-Pawport is a pet travel decision tool for people traveling with cats or dogs from Hangzhou.
+Pawport 是一套面向猫狗家庭的跨城出行决策与执行工具。
 
-The product answers one practical question:
+用户填写路线、日期和宠物信息后，Pawport 会把**飞机客舱、高铁托运和自驾**放在一起比较，给出可行性、预估总价、时间、陪同状态，以及订票后还需要完成的准备事项。
 
-```text
-Can this person travel with this pet, and what should they do next?
-```
+## 体验方式
 
-Users enter route, date, and pet profile. Pawport compares flight cabin, rail pet transport, and driving, then returns feasibility, estimated total cost, duration, whether the pet can stay with the owner, and next actions.
+公开仓库可直接本地运行，部署后的体验地址可在参赛页面单独填写。
 
-## Demo
+建议体验路径：杭州 → 北京，5kg 比熊。日期选择器会自动提供未来两个月内的日期。同一部署地址会自动适配设备：电脑端以手机外框居中展示，手机端铺满真实屏幕。
 
-Live demo:
+## 这个项目解决什么
 
-```text
-https://20a2491713d29bc63fc503712b3721661972a6.fai-sandbox.alibaba-inc.com/
-```
+普通票务搜索能找到航班和车次，却很难回答：
 
-Demo path:
+- 这只宠物能否走这条路线？
+- 宠物可以陪在身边吗？
+- 人票、宠物服务费和过路费加起来多少钱？
+- 选定方式后，还要申请什么、准备什么、什么时候完成？
 
-```text
-杭州 → 北京 · 2026-07-20 · 比熊 · 狗 · 5kg
-```
+Pawport 将分散在航司政策、12306 App 和地图路线中的信息转成可比较、可执行的结果。
 
-## What Is In This Repository
+## 当前完成度
 
-| Path | Purpose |
+| 能力 | 当前状态 |
 |---|---|
-| `app/` | Clickable H5 demo and Pawport service API |
-| `prototypes/eligibility.ts` | Pet flight cabin eligibility logic |
-| `prototypes/airtable.ts` | Airtable read helper, with local snapshot fallback in the app |
-| `prototypes/fixtures/rail-drive-6od.ts` | Rail pet transport and driving data for 6 destinations |
-| `skills/pawport-travel/` | Generic agent package for calling Pawport from another AI agent |
-| `docs/headless-and-data.md` | Short architecture and data-maintenance notes |
+| 可点击 H5 | 已完成首页、宠物档案、交通方式比较，以及飞机、高铁、自驾详情页 |
+| 飞机客舱判断 | 读取结构化航司政策，结合宠物物种、体重、品种和路线判断 |
+| 费用与时间比较 | 输出三种方式的预估总价和用时 |
+| 出发前执行 | 在详情页提供准备清单、时间轴、风险提示和预订入口 |
+| Pawport Skill | 可供其他 Agent 调用，返回结构化 JSON |
+| 数据维护 | 支持 Airtable 实时读取，并提供本地快照作为演示兜底 |
 
-## Run Locally
+当前验证范围为**杭州出发至上海、北京、成都、大理、广州、深圳**。这是经过逐条核验的数据范围，不代表产品长期只服务这些城市。未覆盖路线会返回明确的“暂未覆盖”，不会推测或编造结论。
+
+## App 与 Skill
+
+```text
+路线 + 日期 + 宠物档案
+          ↓
+    Pawport 决策服务
+          ↓
+可行性 + 总价 + 时间 + 陪同状态 + 下一步
+       ↙                        ↘
+   H5 / App                 Agent / Skill
+```
+
+- **App Demo** 展示用户从填写信息、比较交通方式到准备出发的完整流程。
+- **Pawport Skill** 让其他 Agent 获得相同的判断能力。涉及实时航班、车次、票价和预订链接时，建议先搭配 FlyAI 或其他实时票务搜索能力，再用 Pawport 完成宠物规则筛选和下一步指导。
+
+Skill 文件包位于 [`skills/pawport-travel/`](skills/pawport-travel/)，可直接查看 [`SKILL.md`](skills/pawport-travel/SKILL.md) 和 [OpenAPI 契约](skills/pawport-travel/references/openapi.yaml)。
+
+## 仓库结构
+
+| 路径 | 内容 |
+|---|---|
+| `app/` | H5、服务端 API、决策逻辑和演示快照 |
+| `skills/pawport-travel/` | 通用 Agent Skill 文件包 |
+| `prototypes/` | eligibility 与交通数据的原型实现 |
+| `docs/headless-and-data.md` | Headless 架构和数据维护说明 |
+
+## 本地运行
+
+需要 Node.js 20 或更高版本。
 
 ```bash
 cd app
@@ -43,37 +70,20 @@ npm install
 npm run dev
 ```
 
-Open:
+打开 `http://127.0.0.1:4321`。
 
-```text
-http://127.0.0.1:4321
-```
+没有配置 Airtable 时，服务会自动使用 `app/data/airline-policies.snapshot.json`，因此 H5 和 Skill API 仍可完整体验。
 
-If Airtable credentials are not configured, the app uses `app/data/airline-policies.snapshot.json` as fallback data.
-
-## API
-
-H5 route-level recommendation:
-
-```text
-GET /recommend.json?dest=PEK&species=dog&weight=5&date=2026-07-20
-```
-
-Agent / Skill endpoint:
-
-```text
-POST /pawport-recommend.json
-```
-
-Example:
+## API 示例
 
 ```bash
-curl -X POST http://127.0.0.1:4321/pawport-recommend.json \
+curl -X POST \
+  https://YOUR_PAWPORT_HOST/pawport-recommend.json \
   -H 'content-type: application/json' \
   -d '{
     "origin": "HGH",
     "destination": "PEK",
-    "depart_date": "2026-07-20",
+    "depart_date": "2026-09-01",
     "pet": {
       "species": "dog",
       "breed": "比熊",
@@ -83,29 +93,11 @@ curl -X POST http://127.0.0.1:4321/pawport-recommend.json \
   }'
 ```
 
-## Data Scope
+## 数据与边界
 
-Current v1 scope:
+- 航司政策与客舱宠物费：结构化 Airtable，服务端读取；公开仓库保留可运行快照。
+- 高铁托运：通过 12306 App「爱宠行」核验路线与规则。
+- 自驾：基于高德路线数据，当前费用以实测过路费为主，油费或电费另计。
+- 实时票务：Pawport 不替代 OTA 搜索。航班、车次、余票和宠物名额仍以承运方实时结果为准。
 
-- Origin: Hangzhou
-- Destinations: Shanghai, Beijing, Chengdu, Dali, Guangzhou, Shenzhen
-- Pets: cats and dogs
-- Modes: flight cabin, rail pet transport, driving
-
-Data sources:
-
-- Airline cabin policy and pet fees: maintained Airtable schema, with public snapshot fallback
-- Rail pet transport: 12306 App manual verification
-- Driving: AMap route data, toll-only cost estimate
-
-## Safety Notes
-
-This public repository does not include:
-
-- Airtable tokens or `.env`
-- private research screenshots
-- internal links
-- raw user research materials
-- personal process logs
-
-Agents and users should not read Pawport's Airtable directly. They call the Pawport server, and the server returns processed recommendations.
+公开仓库不包含 Airtable 密钥、内部链接、原始用户研究、私人过程记录或政策截图。

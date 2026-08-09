@@ -2,10 +2,10 @@
 
 ## Endpoint
 
-Current demo service:
+Configured service:
 
 ```text
-POST https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json
+POST https://YOUR_PAWPORT_HOST/pawport-recommend.json
 ```
 
 If Pawport is redeployed:
@@ -28,7 +28,7 @@ POST http://127.0.0.1:4321/api/pawport/recommend
 {
   "origin": "HGH",
   "destination": "PEK",
-  "depart_date": "2026-07-20",
+  "depart_date": "2026-09-01",
   "pet": {
     "species": "dog",
     "breed": "比熊",

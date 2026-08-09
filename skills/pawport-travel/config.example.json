@@ -1,5 +1,5 @@
 {
-  "endpoint": "https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json",
+  "endpoint": "https://YOUR_PAWPORT_HOST/pawport-recommend.json",
   "pair_with_live_search": "Use FlyAI or another live travel search source for current flights, trains, prices, and booking links.",
   "notes": [
     "Do not put Airtable tokens in this package.",

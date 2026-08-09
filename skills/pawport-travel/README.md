@@ -3,7 +3,7 @@
 Pawport helps an agent answer:
 
 ```text
-Can this person travel with this pet, and what should they do next?
+Which travel option fits this pet, and what should the traveler do next?
 ```
 
 Use this package when an agent needs to explain pet-travel feasibility for a Hangzhou-origin trip. Pawport should be paired with FlyAI or another live travel search source when the answer needs real flight or train candidates, prices, or booking links.
@@ -42,12 +42,12 @@ This package does not contain Airtable credentials and does not let agents read 
 
 ```bash
 python3 scripts/call_pawport.py \
-  --url "https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json" \
+  --url "https://YOUR_PAWPORT_HOST/pawport-recommend.json" \
   --destination PEK \
   --species dog \
   --breed 比熊 \
   --weight-kg 5 \
-  --date 2026-07-20
+  --date 2026-09-01
 ```
 
 Expected behavior: the response should include `summary`, three `modes` (`flight`, `rail`, `drive`), and `next_actions`.

@@ -8,7 +8,7 @@ description: Use this skill when a user asks how to travel with a cat or dog fro
 Pawport helps an agent answer one practical question:
 
 ```text
-Can this person travel with this pet, and what should they do next?
+Which travel option fits this pet, and what should the traveler do next?
 ```
 
 It is a pet-travel feasibility and next-step layer. It is not a live flight or train search engine.
@@ -38,10 +38,10 @@ If the user asks about a route outside this scope, explain that Pawport v1 has n
 
 ## Endpoint
 
-Current demo service:
+Configure the deployed Pawport service URL:
 
 ```text
-POST https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json
+POST https://YOUR_PAWPORT_HOST/pawport-recommend.json
 ```
 
 If the Pawport owner redeploys the service, replace this URL with the latest service URL.
@@ -52,7 +52,7 @@ If the Pawport owner redeploys the service, replace this URL with the latest ser
 {
   "origin": "HGH",
   "destination": "PEK",
-  "depart_date": "2026-07-20",
+  "depart_date": "2026-09-01",
   "pet": {
     "species": "dog",
     "breed": "比熊",

@@ -3,7 +3,7 @@
 Pawport helps an agent answer one question:
 
 ```text
-Can this person travel with this pet, and what should they do next?
+Which travel option fits this pet, and what should the traveler do next?
 ```
 
 It is not a flight or train search engine. Use it with a travel search source, ideally FlyAI, when live flights or train tickets are needed.
@@ -27,10 +27,10 @@ If FlyAI is unavailable, Pawport can still return a route-level demo answer, but
 
 ## Endpoint
 
-Current demo service:
+Configure the deployed Pawport service URL:
 
 ```text
-POST https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com/pawport-recommend.json
+POST https://YOUR_PAWPORT_HOST/pawport-recommend.json
 ```
 
 If the Pawport owner redeploys the service, replace this URL with the latest service URL.
@@ -43,7 +43,7 @@ Ask for pet weight before giving a final answer. Breed and date are helpful.
 {
   "origin": "HGH",
   "destination": "PEK",
-  "depart_date": "2026-07-20",
+  "depart_date": "2026-09-01",
   "pet": {
     "species": "dog",
     "breed": "比熊",

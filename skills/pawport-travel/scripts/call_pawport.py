@@ -2,7 +2,7 @@
 """Call the Pawport pet travel endpoint.
 
 Usage:
-  python3 scripts/call_pawport.py --url https://example.com/pawport-recommend.json --destination PEK --species dog --breed 比熊 --weight-kg 5 --date 2026-07-20
+  python3 scripts/call_pawport.py --url https://example.com/pawport-recommend.json --destination PEK --species dog --breed 比熊 --weight-kg 5 --date 2026-09-01
 
 Pass --url or set PAWPORT_SKILL_URL to provide the current Pawport endpoint.
 """

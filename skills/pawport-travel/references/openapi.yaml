@@ -4,7 +4,7 @@ info:
   version: "0.1.0"
   description: Pet travel feasibility for Hangzhou-origin cat/dog trips. Pair with FlyAI or another live travel search source for actual flight and train candidates.
 servers:
-  - url: https://20a2491713d29bc63fc503421b6d125d715396.fai-sandbox.alibaba-inc.com
+  - url: https://YOUR_PAWPORT_HOST
 paths:
   /pawport-recommend.json:
     post:
@@ -20,7 +20,7 @@ paths:
             example:
               origin: HGH
               destination: PEK
-              depart_date: "2026-07-20"
+              depart_date: "2026-09-01"
               pet:
                 species: dog
                 breed: 比熊
